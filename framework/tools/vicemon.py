@@ -105,9 +105,12 @@ def stop_at(port: int, pc: int, ram_path: str, timeout: float = 120,
         s.sendall(b"x\n")
         t0 = time.time()
         seen = ""
+        stop = re.compile(r"stop on\s+exec\s+%04x" % pc, re.I)
         while time.time() - t0 < timeout:
             seen += recv_all(s, 1.0)
-            if f"{pc:04x}".lower() in seen.lower() and "(C:$" in seen:
+            # VICE's "#1 (Stop on  exec xxxx)"; not the "BREAK: 1  C:$xxxx" that confirms the
+            # break command, which can arrive late under load while the C64 is still resetting
+            if stop.search(seen):
                 break
         else:
             raise TimeoutError(f"the CPU did not reach ${pc:04X}")

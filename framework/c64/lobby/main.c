@@ -93,6 +93,7 @@ static unsigned char auto_option;        /* config "option": the option of that 
 static unsigned char cfg_dirty;
 static unsigned char direct_role;        /* 'h' / 'j': the last game was head-to-head (direct.c) */
 static unsigned char direct_session;     /* 1: this session is head-to-head (handoff flags bits 1-2) */
+static unsigned char send_sock = 0xFF;   /* head-to-head for more than two: the broadcast socket */
 
 static unsigned char drv;                /* DRV_* */
 static unsigned char msg[256];
@@ -361,6 +362,8 @@ static void start_session(void)
     HB[HB_PLAYERS] = (msg[3] & 15) | (msg[4] >= 4 ? params[3] << 4 : 0);   /* start parameter 3: the option */
     memcpy(HB + HB_DSTMAC, net_server_mac(), 6);
     memcpy(HB + HB_MYMAC, mymac, 6);
+    if (drv == DRV_UCI)                       /* the socket the game sends on (net.s, more than two seats) */
+        HB[HB_DSTMAC] = send_sock != 0xFF ? send_sock : net_socket();
     cfg_save();
     title();
 #if defined(GAME_TABLES) && !defined(SLOT0_NAME)   /* seats without names of their own */
@@ -568,7 +571,13 @@ int main(void)
     cputs("Looking for network hardware...\r\n\r\n");
     drv = net_init(mymac, server);
     if (drv == DRV_RR && !mymac[0]) cfg_dirty = 1;   /* a new MAC was made up */
-    if (came_back && drv == DRV_UCI) net_close_socket(RESULT[3]);
+    if (came_back && drv == DRV_UCI) {
+        net_close_socket(RESULT[3]);
+        if (direct_role) {                    /* head-to-head: the game also had a send socket */
+            unsigned char s;
+            for (s = 0; s < 16; ++s) net_close_socket(s);
+        }
+    }
 
     for (;;) {
         title();

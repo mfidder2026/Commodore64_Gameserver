@@ -93,7 +93,9 @@ HB_FLAGS        = 9                     ; bit 0: test bot plays; bits 1-2: head-
 HB_DEVICE       = 10                    ; drive the lobby was loaded from
 HB_PLAYERS      = 11                    ; bits 0-3: players in the session (START;
                                         ; 0 = 2), 4-7: a table's option
-HB_DSTMAC       = 12                    ; RR-Net: server MAC
+HB_DSTMAC       = 12                    ; RR-Net: server MAC (head-to-head for more
+                                        ; than two: broadcast); UCI: the socket we
+                                        ; send on (head-to-head for more: broadcast)
 HB_MYMAC        = 18                    ; RR-Net: our MAC
 HB_SIZE         = 24
 .export HB_SEED, HB_SLOT, HB_PLAYERS
@@ -867,7 +869,7 @@ drv_flush:
         bne     drv_flush
         rts
 
-uci_cmd:                                ; wait for idle, send target, A, socket
+uci_cmd:                                ; wait for idle, send target, A, socket Y
         pha
         ldx     #0
 :       lda     UCI_CTRL
@@ -879,12 +881,16 @@ uci_cmd:                                ; wait for idle, send target, A, socket
         sta     UCI_CMD
         pla
         sta     UCI_CMD
-        lda     net_hb+HB_SOCKET
-        sta     UCI_CMD
+        sty     UCI_CMD
         rts
 
 uci_write:
         lda     #UCI_WRITE
+.if NET_PLAYERS > 2                     ; (the lobby's send socket: the same, or
+        ldy     net_hb+HB_DSTMAC        ; one to the broadcast address when more
+.else                                   ; than two play head-to-head)
+        ldy     net_hb+HB_SOCKET
+.endif
         jsr     uci_cmd
         ldx     #0
 uci_src:
@@ -900,6 +906,7 @@ uci_src:
 
 uci_read:
         lda     #UCI_READ
+        ldy     net_hb+HB_SOCKET
         jsr     uci_cmd
         lda     #UCI_RXMAX
         sta     UCI_CMD
@@ -1094,6 +1101,11 @@ drv_poll:
         lda     rr_rx+13
         cmp     #ETHERTYPE_LO
         bne     :++
+.if NET_PLAYERS > 2                     ; head-to-head for more than two: the
+        lda     net_hb+HB_DSTMAC        ; broadcast address; any C64's frame
+        cmp     #$FF                    ; (the session id and the INPUT's slot
+        beq     @ours                   ; sort them out)
+.endif
         ldx     #5                      ; to us, from the server? (VICE's
 :       lda     rr_rx,x                 ; CS8900a lets other frames through)
         cmp     net_hb+HB_MYMAC,x
@@ -1103,7 +1115,7 @@ drv_poll:
         bne     :+
         dex
         bpl     :-
-        lda     rr_rx+14                ; message length
+@ours:  lda     rr_rx+14                ; message length
         clc
         rts
 :       sec

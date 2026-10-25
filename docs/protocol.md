@@ -356,6 +356,23 @@ know the difference. There is no checksum compare in a head-to-head game.
 - Games with more than two seats (M.U.L.E.): the server's relay puts the sender's slot in the
   INPUT type (`$80 + slot`); head-to-head the game does it itself (handoff flags bits 1-2).
   A server still receives `$80` only.
+
+**A table for more than two (M.U.L.E.).** Up to four C64s; every one must hear all others,
+so all messages, in the lobby and in the game, go by **broadcast**: an Ultimate receives with
+`$0A` to `0.0.0.0`, remote 6465, local 6464, and sends with `$0A` from local 6465 to the
+subnet's broadcast address, port 6464; RR-Net sends to the broadcast MAC. A joiner has a
+random id (`jid`, 16 bit).
+
+| Type | Name | Contents | Direction |
+|---|---|---|---|
+| `$18` | HERE | as above, then session id, option, seats n, n × (jid (2), name length, name) | host, every 0.5 s |
+| `$01` | HELLO | as above, then jid (2) | joiner, every 0.5 s |
+| `$0E` | BYE | jid (2) | joiner leaves the table |
+| `$08` | START | session id, slot `$FF`, players, 4, seed (2), `DIRECT_DELAY`, option, n, n × jid (2) | host, every 0.25 s |
+| `$09` | START_ACK | session id, jid (2) | joiner, three times |
+
+A joiner's slot is its place in START's list + 1 (the host is slot 0); the host starts its game
+when every joiner has answered. The host drops a seat that is silent for 5 s.
   The handoff block carries the socket to the other C64 (Ultimate) or its MAC
   as the "server" MAC (RR-Net).
 - A joiner that hears nothing for 4 s after a HERE searches again (an old HERE);

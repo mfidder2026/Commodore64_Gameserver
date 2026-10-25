@@ -95,7 +95,7 @@ it needs. A game with room for all drivers can use the same name for all three.
 | 9 | flags: bit 0 = test bot plays instead of the joystick; bits 1-2 = head-to-head: our slot (`net.s` puts it in the INPUT type when a game has more than two seats; with a server they are 0) |
 | 10 | drive number (to load the lobby again) |
 | 11 | bits 0-3: players in the session (from START; games with more than two seats, `NET_PLAYERS` in `net.s`); bits 4-7: start parameter 3, a table's option (games with tables) |
-| 12-17 | RR-Net: the server's MAC |
+| 12-17 | RR-Net: the server's MAC (head-to-head for more than two: the broadcast MAC); Ultimate: byte 12 is the socket the game sends on (the same as byte 8, or the broadcast socket) |
 | 18-23 | RR-Net: our own MAC |
 
 `LOAD` does not touch `$03C0-$03FF`. A game packed with
@@ -142,6 +142,15 @@ request #1016) and on VICE with RR-Net. Its menu:
 
 The host plays slot 0, the joiner slot 1. In a game with tables (`GAME_TABLES`) the host first
 chooses the table's option; the other seats are the game's own (computer players).
+
+A game with more than two seats (`TABLE_SEATS` > 2, M.U.L.E.) gets a **table** instead: the host
+opens it (**1**), up to `TABLE_SEATS` - 1 others find it and sit down (**2**), everyone sees the
+seats, and the host starts whenever they like; the computer plays the empty seats. Every C64
+must hear all others, so in the lobby and in the game they talk by **broadcast**: on an Ultimate
+each receives with `$0A` to `0.0.0.0`, remote 6465, local 6464 (handoff byte 8) and sends with
+`$0A` from local 6465 to the subnet's broadcast address, port 6464 (handoff byte 12); RR-Net
+sends to the broadcast MAC (`net.s` then takes frames from any C64). With two seats it stays
+one-to-one as above.
 The lobbies agree on a session id, a seed
 and the input delay (`DIRECT_DELAY`, as the server's `inputDelay` for that game) and
 start the game through the normal handoff block: socket to the other C64 (Ultimate),
