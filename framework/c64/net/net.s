@@ -336,7 +336,9 @@ net_step:
 :       ldx     #>1000                  ; give up after 10 s ...
         lda     ls_got
         bne     :+
-        ldx     #>12000                 ; ... or 120 s while the other loads
+        ldx     #$FF                    ; ... but never while the other loads (a
+                                        ; 1541, a tape: the server ends it after
+                                        ; loadTimeoutSeconds with OPPONENT_LEFT)
 :       cpx     ls_wait+1
         bcs     @poll
         lda     #END_TIMEOUT

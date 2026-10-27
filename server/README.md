@@ -90,27 +90,27 @@ netsh advfirewall firewall add rule name="C64 Game Server (TCP)" dir=in action=a
     { "id": 3, "name": "Bubble Bobble", "module": "bubblebobble", "version": 1,
       "bots": ["BUBBLUN", "BOBBLUN"],
       "settings": { "inputDelay": 2, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 1800 } },
     { "id": 4, "name": "Exploding Fist", "module": "lockstep", "version": 1,
       "bots": ["BRUCE", "CHUCK"],
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
     { "id": 5, "name": "Pitstop II", "module": "lockstep", "version": 1,
       "bots": ["TURBO", "CHICANE"],
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
     { "id": 6, "name": "M.U.L.E.", "module": "lockstep", "version": 1,
       "minPlayers": 1, "maxPlayers": 4, "tables": true,
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
     { "id": 7, "name": "Archon", "module": "lockstep", "version": 1,
       "bots": ["WIZARD", "SORCERER"],
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
     { "id": 8, "name": "Spy vs Spy", "module": "lockstep", "version": 1,
       "minPlayers": 1, "maxPlayers": 2, "tables": true,
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
     { "id": 2, "name": "Relay demo", "module": "relay", "version": 1 }
   ]
 }
@@ -143,7 +143,7 @@ Other settings, such as `idleTimeoutSeconds`, `challengeTimeoutSeconds`,
 | `inputDelay` | 2 | Ticks between the joystick and the game reacting (1-4; a tick is 40 ms) |
 | `inputDelayWiC64` | 4 | The same when a WiC64 takes part. Each transfer costs the C64 time, so a longer delay lets one transfer carry several ticks |
 | `inputTimeoutSeconds` | 10 | A player who sends nothing for this long during the game ends the session |
-| `loadTimeoutSeconds` | 150 | How long a C64 may take to load the game after START (a real 1541 needs about a minute) |
+| `loadTimeoutSeconds` | 1800 | How long a C64 may take to load the game after START (a real 1541 needs about a minute, an emulated 1541 or a tape much longer); the waiting C64 waits that long too |
 
 **Wizard of Wor** (`wizardofwor`):
 

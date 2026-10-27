@@ -336,6 +336,25 @@ public class WizardOfWorTests
     }
 
     [Fact]
+    public void A_game_that_starts_after_its_session_ended_hears_opponent_left()
+    {
+        var h = new Harness();
+        var (a, b) = (Harness.Ep(10), Harness.Ep(11));
+        byte s = h.StartGame(a, b);
+        for (int i = 0; i < 11; i++)
+        {
+            h.Advance(1000);
+            h.Recv(b, Harness.Input(s, (ushort)(i * 60), 0xFFFF, 0)); // A loads slowly; the server drops A
+        }
+        Assert.Empty(h.Core.Sessions);
+        h.Net.Clear();
+        h.Recv(a, Harness.Input(s, 0, 0xFFFF, 0));                  // A's game finally starts: gone from the server
+        Assert.Equal(s, h.Net.Last(a, MsgType.OpponentLeft)![1]);
+        h.Recv(b, Harness.Input(s, 700, 0xFFFF, 0));                // B, back in the lobby, still sends one
+        Assert.Equal(s, h.Net.Last(b, MsgType.OpponentLeft)![1]);
+    }
+
+    [Fact]
     public void A_player_that_still_answers_pings_but_sends_no_input_ends_the_session()
     {
         var h = new Harness();
@@ -650,7 +669,7 @@ public class BubbleBobbleTests
     {
         var h = new Harness();
         byte s = StartBubbleBobble(h, Harness.Ep(1), Harness.Ep(2));
-        for (int t = 0; t < 160; t++)                    // ALICE plays, BOB never starts
+        for (int t = 0; t < 1810; t++)                   // ALICE plays, BOB never starts (loadTimeoutSeconds 1800)
         {
             h.Recv(Harness.Ep(1), Input(s, (ushort)t, 0xFFFF, 0));
             h.Advance(1000);

@@ -122,7 +122,8 @@ At tick `t` each C64:
 3. **Waits until the other player's input for tick `t` is there.**
    - Only then does it poll the network.
    - While waiting it resends every real frame.
-   - It gives up after 10 s, or after 120 s at the start while the other C64 is still loading.
+   - It gives up after 10 s; at the start, while the other C64 is still loading, it waits without a limit
+     of its own (the border flashes): the server ends the session after `loadTimeoutSeconds`.
 4. **Runs the tick:**
    - slot 0 drives Bub, slot 1 drives Bob;
    - the keys of both players are combined, so a pause or quit happens on both machines.

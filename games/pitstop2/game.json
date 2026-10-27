@@ -15,7 +15,7 @@
     "cfg": "pitstop.cfg",
     "server": {"id": 5, "name": "Pitstop II", "module": "lockstep", "version": 1,
                "settings": {"inputDelay": 3, "inputDelayWiC64": 4, "inputTimeoutSeconds": 20,
-                            "loadTimeoutSeconds": 150}},
+                            "loadTimeoutSeconds": 1800}},
     "bot": "TURBO"
   }
 }

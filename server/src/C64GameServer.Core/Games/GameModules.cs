@@ -209,7 +209,7 @@ public sealed class LockstepModule(GameConfig config) : RelayModule(config)
     // a WiC64 spends a lot of C64 time per transfer: a longer delay lets one poll bring several ticks
     private readonly int _inputDelayWiC64 = Math.Clamp(config.Settings.GetValueOrDefault("inputDelayWiC64", 4), 1, 4);
     private readonly int _inputTimeout = config.Settings.GetValueOrDefault("inputTimeoutSeconds", 10);
-    private readonly int _loadTimeout = config.Settings.GetValueOrDefault("loadTimeoutSeconds", 150);
+    private readonly int _loadTimeout = config.Settings.GetValueOrDefault("loadTimeoutSeconds", 1800);
 
     private sealed class State
     {

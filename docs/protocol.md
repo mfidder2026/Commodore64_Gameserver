@@ -428,9 +428,12 @@ Waiting C64s repeat their last INPUT about every 20 ms. A WiC64 sends INPUT only
 
 ## Game: Bubble Bobble (id `$03`, version `$01`, module `lockstep`, also called `bubblebobble`)
 
-After START the C64 **loads the game file from disk**. A real 1541 needs about a
-minute. Until a player's first INPUT the server waits up to
-`loadTimeoutSeconds` (150) before it drops them.
+After START the C64 **loads the game file from disk** (or tape): a real 1541 needs
+about a minute, an emulated 1541 or a tape much longer. Until a player's first INPUT
+the server waits up to `loadTimeoutSeconds` (1800, 30 minutes) before it drops them
+and sends OPPONENT_LEFT to the others; the waiting games have no limit of their own
+before the other's first INPUT. A game message from a C64 whose session is gone (it
+finished loading after the other gave up) gets OPPONENT_LEFT, so its game goes back to the lobby.
 
 ### Start parameters (in START, 3 bytes)
 

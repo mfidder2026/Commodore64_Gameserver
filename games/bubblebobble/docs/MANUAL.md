@@ -100,7 +100,7 @@ The server reads `server.json` from its working directory. If the file is missin
     { "id": 3, "name": "Bubble Bobble", "module": "bubblebobble", "version": 1,
       "bots": ["BUBBLUN", "BOBBLUN"],
       "settings": { "inputDelay": 2, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 150 } }
+                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 1800 } }
   ]
 }
 ```
@@ -114,7 +114,7 @@ The server reads `server.json` from its working directory. If the file is missin
 | `inputDelay` | Ticks between pressing the joystick and the game reacting (1-4, a tick is 40 ms). 2 = 80 ms, plenty for a LAN |
 | `inputDelayWiC64` | The same when a WiC64 takes part. Every WiC64 transfer costs the C64 time, so a longer delay lets one transfer bring several ticks of input |
 | `inputTimeoutSeconds` | A player who sends nothing for this long during the game ends the session |
-| `loadTimeoutSeconds` | How long a C64 may take to load the game after the start (a real 1541 needs about a minute) |
+| `loadTimeoutSeconds` | How long a C64 may take to load the game after the start (default 1800 s: a real 1541 needs about a minute, an emulated 1541 or a tape much longer). The C64 that is ready first waits that long, its border flashing |
 | `bots` | Built-in bots of this game. They are in the lobby, accept every invitation and play with random joystick moves |
 
 Other settings:
@@ -157,7 +157,7 @@ The C64s find the server by a broadcast; no IP addresses are involved.
 
 The menu then shows `Network: Ultimate, IP ...`.
 
-The Ultimate's emulated 1541 loads the 46 KB game at normal 1541 speed (about a minute). Turn on the Ultimate's fast loader for a quicker start. The server waits up to `loadTimeoutSeconds` (150 s) for each C64.
+The Ultimate's emulated 1541 loads the 46 KB game at normal 1541 speed (about a minute). Turn on the Ultimate's fast loader for a quicker start. The server waits up to `loadTimeoutSeconds` (1800 s) for each C64.
 
 ## 4. C64 with WiC64
 
@@ -315,7 +315,7 @@ Another C64 uses that name. Choose another one with `S`.
 
 The other C64 did not load the game within `loadTimeoutSeconds`:
 
-- Loading from a real 1541 takes about a minute; make sure nothing else slows it down.
+- Loading from a real 1541 takes about a minute, from a tape much longer; the server waits up to 30 minutes (`loadTimeoutSeconds`).
 - Check that all files are on the disk: `BBU`, `BBW`, `BBR`.
 
 **"desync"**

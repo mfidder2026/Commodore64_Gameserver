@@ -339,7 +339,7 @@ Written with the defaults at the first start. The main parts:
     { "id": 3, "name": "Bubble Bobble", "module": "bubblebobble", "version": 1,
       "bots": ["BUBBLUN", "BOBBLUN"],
       "settings": { "inputDelay": 2, "inputDelayWiC64": 4,
-                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 150 } },
+                    "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 1800 } },
     { "id": 2, "name": "Relay demo", "module": "relay", "version": 1 }
   ]
 }

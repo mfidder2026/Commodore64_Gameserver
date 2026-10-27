@@ -186,10 +186,21 @@ internal sealed class Dashboard(ServerHost host, int port)
  :root { --bg:#1d1b4a; --panel:#2b2a6b; --text:#d8d6ff; --dim:#9a97d8; --accent:#7b78ff; --ok:#7fe0a0; --bad:#ff8080; }
  body { background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; margin:0; padding:16px; }
  h1 { margin:0 0 4px; font-size:20px } h2 { font-size:15px; margin:0 0 8px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em }
- .connect { font:bold 28px ui-monospace, monospace; color:#fff; } .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); }
- .panel { background:var(--panel); border-radius:8px; padding:12px; overflow:auto }
- table { border-collapse:collapse; width:100% } td, th { text-align:left; padding:3px 8px 3px 0; vertical-align:top } th { color:var(--dim); font-weight:normal }
- button { background:var(--accent); color:#fff; border:0; border-radius:4px; padding:2px 8px; cursor:pointer }
+ .connect { font:bold 28px ui-monospace, monospace; color:#fff; overflow-wrap:anywhere }
+ .grid { display:grid; gap:16px; grid-template-columns:minmax(0,3fr) minmax(0,2fr) }
+ @media (max-width:1000px) { .grid { grid-template-columns:minmax(0,1fr) } }
+ .panel { background:var(--panel); border-radius:8px; padding:12px 14px; min-width:0; overflow-x:auto }
+ .wide { grid-column:1/-1 }
+ table { border-collapse:collapse; width:100% }
+ td, th { text-align:left; padding:5px 12px 5px 0; vertical-align:middle; white-space:nowrap }
+ th { color:var(--dim); font-weight:normal; font-size:13px }
+ tr + tr td { border-top:1px solid rgba(255,255,255,.07) }
+ td.text { white-space:normal } td.act { width:1%; text-align:right; padding-right:0 }
+ button { background:var(--accent); color:#fff; border:0; border-radius:4px; padding:3px 12px; cursor:pointer;
+          font:inherit; font-size:13px; line-height:1.4; white-space:nowrap }
+ button:hover { filter:brightness(1.15) }
+ .session { margin-bottom:12px } .session .head { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap }
+ .session .head .info { flex:1 1 auto; min-width:0 }
  pre { margin:4px 0 0; font:12px ui-monospace, monospace; color:var(--dim); white-space:pre-wrap }
  .warn { color:var(--bad) } .connect-small { color:var(--dim) }
  input { background:var(--bg); color:var(--text); border:1px solid var(--accent); border-radius:4px; padding:2px 6px }
@@ -205,7 +216,7 @@ internal sealed class Dashboard(ServerHost host, int port)
 <div class="grid">
  <div class="panel"><h2>Players</h2><table id="players"></table></div>
  <div class="panel"><h2>Sessions</h2><div id="sessions"></div><h2 style="margin-top:12px">Challenges</h2><table id="challenges"></table></div>
- <div class="panel" style="grid-column:1/-1"><h2>Events</h2>
+ <div class="panel wide"><h2>Events</h2>
   filter: <input id="filter" placeholder="player, session or text"> <table id="log"></table></div>
 </div>
 <script>
@@ -229,14 +240,14 @@ function render(s) {
   const all = tab === 'all';
   document.getElementById('players').innerHTML = `<tr><th>name</th><th>kind</th><th>address</th>${all ? '<th>game</th>' : ''}<th>status</th><th>ping</th><th>last seen</th><th></th></tr>` +
     s.players.filter(mine).map(p => `<tr><td>${esc(p.nick)}</td><td>${p.kind === 'bot' ? 'bot' : 'human'}</td><td>${esc(p.address)}</td>${all ? `<td>${esc(p.game)}</td>` : ''}<td>${esc(p.state)}</td><td>${esc(p.ping)}</td><td>${esc(p.seen)}</td>
-      <td><button onclick="post('/api/kick/${p.id}')">kick</button></td></tr>`).join('');
+      <td class="act"><button onclick="post('/api/kick/${p.id}')">kick</button></td></tr>`).join('');
   const sessions = s.sessions.filter(mine);
   document.getElementById('sessions').innerHTML = sessions.length ? sessions.map(x => `
-    <div style="margin-bottom:10px"><b>#${x.id} ${esc(x.game)}</b>: ${esc(x.players)} · ${x.duration} · started: ${x.started} · ${esc(x.traffic)} · ${esc(x.rate)}
-    <button onclick="post('/api/end/${x.id}')">end</button>
-    <table>${(x.status || []).map(f => `<tr><th>${esc(f.name)}</th><td>${esc(f.value)}</td></tr>`).join('')}</table>
+    <div class="session"><div class="head"><span class="info"><b>#${x.id} ${esc(x.game)}</b>: ${esc(x.players)} · ${x.duration} · started: ${x.started} · ${esc(x.traffic)} · ${esc(x.rate)}</span>
+    <button onclick="post('/api/end/${x.id}')">end</button></div>
+    <table>${(x.status || []).map(f => `<tr><th>${esc(f.name)}</th><td class="text">${esc(f.value)}</td></tr>`).join('')}</table>
     <pre>${x.recent.map(esc).join('\n')}</pre></div>`).join('') : '<span class="connect-small">none</span>';
-  document.getElementById('challenges').innerHTML = s.challenges.filter(mine).map(c => `<tr><td>#${c.id}</td><td>${esc(c.players)}</td><td>${c.age}</td></tr>`).join('');
+  document.getElementById('challenges').innerHTML = s.challenges.filter(mine).map(c => `<tr><td>#${c.id}</td><td class="text">${esc(c.players)}</td><td>${c.age}</td></tr>`).join('');
   renderLog();
 }
 function renderLog() {
@@ -245,7 +256,7 @@ function renderLog() {
   document.getElementById('log').innerHTML = last.log
     .filter(e => tab === 'all' || e.gameId == null || String(e.gameId) === tab) // server events show everywhere
     .filter(e => !f || [e.text, e.player, e.session, e.category].join(' ').toLowerCase().includes(f))
-    .map(e => `<tr class="${e.category === 'desync' || e.category === 'error' ? 'warn' : ''}"><td>${e.time}</td><td>${esc(e.category)}</td><td>${esc(e.text)}</td></tr>`).join('');
+    .map(e => `<tr class="${e.category === 'desync' || e.category === 'error' ? 'warn' : ''}"><td>${e.time}</td><td>${esc(e.category)}</td><td class="text">${esc(e.text)}</td></tr>`).join('');
 }
 document.getElementById('filter').oninput = renderLog;
 fetch('/api/status').then(r => r.json()).then(render); // show the state at once, then live updates

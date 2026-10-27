@@ -69,6 +69,8 @@ public sealed class ServerCore
         if (!_clients.TryGetValue(from, out var client))
         {
             UnknownDatagrams++; // not (or no longer) connected: the C64 has to say HELLO again
+            if (type >= 0x80 && data.Length >= 2)
+                _transport.Send(from, Messages.OpponentLeft(data[1])); // a game whose session is gone: back to its lobby
             return;
         }
         client.LastSeen = now;
@@ -368,6 +370,9 @@ public sealed class ServerCore
         if (s == null || data.Length < 2 || data[1] != s.Id)
         {
             InvalidDatagrams++; // a game message outside its session (e.g. still from the previous one)
+            // a C64 that finished loading after its session ended (the other gave up): tell its game,
+            // or it waits for the other's first input forever (a C64 in the lobby ignores this)
+            if (s == null && data.Length >= 2) Send(client, Messages.OpponentLeft(data[1]));
             return;
         }
         s.StartAcked.Add(client); // game data counts as a start confirmation

@@ -97,8 +97,12 @@ def stop_at(port: int, pc: int, ram_path: str, timeout: float = 120,
     vpath = ram_path.replace("\\", "/")
     with connect(port) as s:
         recv_all(s, 0.3)
-        s.sendall(f"break {pc:04x}\n".encode())
-        recv_all(s, 0.5)
+        for _ in range(10):  # until VICE confirms it ("BREAK: 1  C:$xxxx"): early on it may miss the command
+            s.sendall(f"break {pc:04x}\n".encode())
+            if "BREAK:" in recv_all(s, 1.0):
+                break
+        else:
+            raise RuntimeError(f"VICE did not set the breakpoint at ${pc:04X}")
         for cmd in then or []:  # e.g. the key press that leads there
             s.sendall((cmd + "\n").encode())
             recv_all(s, 0.5)
