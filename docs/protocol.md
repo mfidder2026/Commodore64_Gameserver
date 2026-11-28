@@ -509,6 +509,16 @@ One tick is one round of the game's main loop (white's pass and black's). Input 
 (Q) ends the game for both. The default input delay is 3; a WiC64 sends every other tick,
 with an input delay of 4.
 
+## Game: Nebula Kart (id `$09`, version `$01`, module `lockstep`, tables)
+
+The framework's network code for up to four players (`NET_PLAYERS = 4`), with tables like
+M.U.L.E.: the slots are the seats (kart 0-3), the computer drives the karts of empty seats. The
+table's option is the race: 0 = the cup (three tracks), 1-3 = one track (Dune Run, Ice Ridge,
+Lava Rift). The seed is not used: the game has no randomness. One tick is one step of the game
+logic (50 per second on PAL). Input byte bit 6 (Q, any player) ends the session for all; after
+the last race everyone is back at the lobby (SESSION_END reason 1). The default input delay is
+3; a WiC64 sends every other tick, with an input delay of 4.
+
 ## Game: Relay demo (id `$02`, module `relay`)
 
 No start parameters. The server forwards every game message unchanged to the

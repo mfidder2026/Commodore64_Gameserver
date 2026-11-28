@@ -1,0 +1,46 @@
+{
+  "id": 9,
+  "name": "Nebula Kart",
+  "title": "Nebula Kart",
+  "short": "Nebula Kart",
+  "module": "lockstep",
+  "lobby": "framework",
+  "build": [
+    "python",
+    "tools/build.py",
+    "disk"
+  ],
+  "disk": "build/nebula.d64",
+  "tests": [
+    [
+      "python",
+      "tools/dettest.py",
+      "6000"
+    ]
+  ],
+  "readme": "README.md",
+  "nettest": {
+    "testdisk": [
+      "python",
+      "tools/build.py",
+      "testdisk"
+    ],
+    "disk": "build/nebula-test.d64",
+    "cfg": "nebula.cfg",
+    "server": {
+      "id": 9,
+      "name": "Nebula Kart",
+      "module": "lockstep",
+      "version": 1,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "settings": {
+        "inputDelay": 3,
+        "inputDelayWiC64": 4,
+        "inputTimeoutSeconds": 20,
+        "loadTimeoutSeconds": 1800
+      },
+      "tables": true
+    }
+  }
+}
