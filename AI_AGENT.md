@@ -14,7 +14,7 @@ comments, docs and commit messages.
 |---|---|---|
 | `server/` | The game server (C#/.NET 8): core, transports, game modules, bots, dashboard, tests | all games |
 | `framework/c64/lobby/` | The standard C64 lobby (cc65) with Ultimate/WiC64/RR-Net drivers; `tables.c` for games with tables (`GAME_TABLES`) | every game with `"lobby": "framework"` |
-| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 4` for up to four players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy (Bubble Bobble still has its own copy, `src/bbnet.s`) |
+| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 4` for up to four players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy, Nebula Kart (Bubble Bobble still has its own copy, `src/bbnet.s`) |
 | `framework/c64/packer/` | LZ packer + self-extracting loader | games that need it |
 | `framework/c64/linktest/` | The C64 Ultimate link test (cc65): two C64s directly, the firmware's `$0A` (UDP from a fixed local port) or RR-Net; uses the lobby's `uci.s` and `rrnet.s` | `RELEASE/tools/linktest.d64` |
 | `framework/tools/c64env.py` | Finds VICE and cc65 | every build/test script |
@@ -186,6 +186,20 @@ Wor) and the game still meets the standard above.
 - `python tools/dettest.py 10000 humans=1` (also `humans=2`, `level=1-8`, `private=0|1`);
   `python ../../framework/tools/nettest.py . 300 --players 2` (`--players 1`: alone against the computer;
   `--option N`: the table's option, 8-15 private).
+
+### Nebula Kart (`games/nebulakart`)
+
+- A new game with source (Kick Assembler), in its own repository: the submodule `games/nebulakart/nebula-kart`
+  ([mfidder2026/nebula-kart](https://github.com/mfidder2026/nebula-kart)). Change the game there and update the
+  submodule here. `$NEBULA_KART_DIR` builds from another copy. The build needs Java and Kick Assembler
+  (`$KICKASS_JAR`, `paths.local.json` or `c64/kick/KickAss.jar`).
+- `tools/build.py` assembles `net.s` for `$E000` per network type (`net.bin`, `netsyms.asm`), builds the game with
+  `-define NET`, packs it (`hb_addr` = `net_hb` = `$E000`) and makes the disk. The game copies `net.s` from `$5000`
+  to `$E000` at start, leaving `net_hb` alone. `NET_TAIL` is `$C000`: the lobby loads up to about `$6700`.
+- Game state for lockstep: the kart table (`$CEC0`), every kart's state (`kState`, `$CF00`), the zero page of the
+  local kart and the cells (`$6700`). Anything the display writes that a tick reads breaks lockstep.
+- `python tools/dettest.py 6000` (four bots: PAL, PAL with delays, NTSC) must PASS;
+  `python ../../framework/tools/nettest.py . 120 --wic64 --players 4` is the end-to-end test.
 
 ## Open framework work
 

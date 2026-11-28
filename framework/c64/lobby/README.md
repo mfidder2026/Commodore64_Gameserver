@@ -69,6 +69,9 @@ docs/protocol.md): a host opens a table with an option, others sit down, the hos
 
 The option reaches the game as start parameter 3 (handoff byte 11, bits 4-7).
 
+With `#define HANDOFF_NAMES` (tables only) the lobby also gives the game the seats' names, after
+the handoff block (see below). Nebula Kart shows them in its HUD.
+
 Build, as in `games/bubblebobble/tools/build.py`:
 
 ```bash
@@ -97,6 +100,9 @@ it needs. A game with room for all drivers can use the same name for all three.
 | 11 | bits 0-3: players in the session (from START; games with more than two seats, `NET_PLAYERS` in `net.s`); bits 4-7: start parameter 3, a table's option (games with tables) |
 | 12-17 | RR-Net: the server's MAC (head-to-head for more than two: the broadcast MAC); Ultimate: byte 12 is the socket the game sends on (the same as byte 8, or the broadcast socket) |
 | 18-23 | RR-Net: our own MAC |
+
+With `HANDOFF_NAMES` in `game.h`, `$03D8-$03F7` holds the names of the seats 0-3 at the table: 8
+characters each, ASCII as the server sends them, padded with 0 (all 0 in a head-to-head session).
 
 `LOAD` does not touch `$03C0-$03FF`. A game packed with
 [../packer](../packer) copies the block into the game: give `pack.py` the

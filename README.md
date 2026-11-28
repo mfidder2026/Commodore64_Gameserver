@@ -67,6 +67,7 @@ the repository (*Code → Download ZIP*) and open that folder:
 | ![](games/mule/docs/images/tables.png) | **M.U.L.E. OME**<br>Up to four colonists on planet Irata; the computer plays the empty seats. The lobby has tables. | 6 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mule](games/mule/README.md) |
 | ![](games/archon/docs/images/board.png) | **Archon OME**<br>The light side against the dark side: a chess-like board, every capture a real-time battle. The standard lobby. | 7 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/archon](games/archon/README.md) |
 | ![](games/spyvsspy/docs/images/split-screen.png) | **Spy vs Spy OME**<br>White against black in the embassy: traps, fights, the airport. The lobby has tables; alone, you play against the computer's spy. Optional: each C64 shows only its own spy. | 8 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/spyvsspy](games/spyvsspy/README.md) |
+| ![](games/nebulakart/docs/images/race.png) | **Nebula Kart OME**<br>A pseudo-3D kart race for up to four C64s, each with its own view; the computer drives the empty karts. The lobby has tables: the cup or one track. A new game, built for lockstep. | 9 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/nebulakart](games/nebulakart/README.md) |
 
 All games run on the same networks. In VICE the WiC64 emulation is the
 simplest: `RELEASE/vice-wic64.bat` sets it up.
@@ -189,6 +190,20 @@ pass and its demo recorder replays games pass by pass, so a pass became the tick
 which the raster IRQ counted, now run in ticks. The cracker's line is removed; key `L` in the
 lobby loads the original game.
 → [Spy vs Spy OME README](games/spyvsspy/README.md)
+
+### Nebula Kart OME
+
+<p align="center">
+  <img src="games/nebulakart/docs/images/game-4players.png" width="96%" alt="Four C64s in one race">
+</p>
+
+A new game rather than a port: a pseudo-3D kart racer (Kick Assembler, its own repository
+[nebula-kart](https://github.com/mfidder2026/nebula-kart)) across three alien worlds. Up to four
+racers each drive their own kart on their own C64 and see the race from it; the computer drives
+the empty karts. In the lobby a host opens a table with the race (the cup of three tracks, or one
+track). Built for lockstep from the start: every person's kart runs the full physics in the same
+order on every C64, and the display only reads the game state.
+→ [Nebula Kart OME README](games/nebulakart/README.md)
 
 ## How it works
 
@@ -392,6 +407,7 @@ games/
   mule/                     M.U.L.E. OME        (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   archon/                   Archon OME          (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   spyvsspy/                 Spy vs Spy OME      (game.json, README.md, orig, src, lobby/game.h, tools, docs)
+  nebulakart/               Nebula Kart OME     (game.json, README.md, nebula-kart (submodule), lobby/game.h, tools, docs)
 ```
 
 Each game folder is self-contained and has a `game.json` (id, module, build
@@ -484,6 +500,7 @@ Some older design notes inside the game folders are in Dutch.
 | M.U.L.E. OME | 2, 3 and 4 VICEs over RR-Net and WiC64 at a table, matching checksums (four players: 660 compared in 4 minutes); deterministic with 0-4 human players (PAL, NTSC, delays), up to 50,000 ticks. In VICE about 37 ticks per second (50 on a real C64) |
 | Archon OME | VICE ↔ VICE over RR-Net (10 minutes, 334 checksums compared) and WiC64 and C64 ↔ bot verified, back to the lobby after the game; deterministic over a whole game with 0-2 human players (PAL, NTSC, delays). In VICE about 36 (RR-Net) / 33 (WiC64) ticks per second |
 | Spy vs Spy OME | VICE ↔ VICE at a table over RR-Net and WiC64 (matching checksums), alone against the computer, back to the lobby after the game; the private screen; deterministic with a bot against the computer and with two bots, levels 1-8 (PAL, NTSC, delays). In VICE about 25 passes per second online (34 locally) |
+| Nebula Kart OME | 2 and 4 VICEs at a table over WiC64 (four players: 204 matching checksums in 2 minutes), the names from the lobby in the HUD, back to the lobby after the race; deterministic with four bots over 9000 ticks (PAL, NTSC, delays). In VICE about 26 (two players) / 17 (four) ticks per second over WiC64; RR-Net not yet tested |
 | Real C64 Ultimate / WiC64 hardware | built, **not yet tested on real hardware** |
 
 ## Credits and legal
