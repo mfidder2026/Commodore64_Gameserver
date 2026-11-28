@@ -500,7 +500,7 @@ Some older design notes inside the game folders are in Dutch.
 | M.U.L.E. OME | 2, 3 and 4 VICEs over RR-Net and WiC64 at a table, matching checksums (four players: 660 compared in 4 minutes); deterministic with 0-4 human players (PAL, NTSC, delays), up to 50,000 ticks. In VICE about 37 ticks per second (50 on a real C64) |
 | Archon OME | VICE ↔ VICE over RR-Net (10 minutes, 334 checksums compared) and WiC64 and C64 ↔ bot verified, back to the lobby after the game; deterministic over a whole game with 0-2 human players (PAL, NTSC, delays). In VICE about 36 (RR-Net) / 33 (WiC64) ticks per second |
 | Spy vs Spy OME | VICE ↔ VICE at a table over RR-Net and WiC64 (matching checksums), alone against the computer, back to the lobby after the game; the private screen; deterministic with a bot against the computer and with two bots, levels 1-8 (PAL, NTSC, delays). In VICE about 25 passes per second online (34 locally) |
-| Nebula Kart OME | 2 and 4 VICEs at a table over WiC64 (four players: 204 matching checksums in 2 minutes), back to the lobby after the race; deterministic with four bots over 6000 ticks (PAL, NTSC, delays). In VICE about 26 (two players) / 17 (four) ticks per second over WiC64; RR-Net not yet tested |
+| Nebula Kart OME | 2 and 4 VICEs at a table over WiC64 (four players: 204 matching checksums in 2 minutes), the names from the lobby in the HUD, back to the lobby after the race; deterministic with four bots over 9000 ticks (PAL, NTSC, delays). In VICE about 26 (two players) / 17 (four) ticks per second over WiC64; RR-Net not yet tested |
 | Real C64 Ultimate / WiC64 hardware | built, **not yet tested on real hardware** |
 
 ## Credits and legal

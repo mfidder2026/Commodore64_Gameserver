@@ -34,8 +34,9 @@
 #define GAME_TABLES
 #define TABLE_SEATS       4
 #define TABLE_OPTION_NAME "Race"
-#define TABLE_OPTIONS     "The cup", "Dune Run", "Ice Ridge", "Lava Rift"
+#define TABLE_OPTIONS     "The cup", "Dune Run", "Ice Ridge", "Lava Rift", "Neon Canyon", "Moss Moon"
 #define SEAT_NAME         "racer"
+#define HANDOFF_NAMES     /* the seats' names at $03D8 for the game's HUD */
 
 /* head-to-head without the server (menu key H): the input delay in ticks, as the
    server's inputDelay */

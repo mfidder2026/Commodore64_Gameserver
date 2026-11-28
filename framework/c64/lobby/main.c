@@ -74,6 +74,13 @@
 #define HB_DSTMAC   12
 #define HB_MYMAC    18
 #define HB_SIZE     24
+#ifdef HANDOFF_NAMES      /* game.h: the seats' names follow the block (games with tables) */
+#ifndef GAME_TABLES
+#error HANDOFF_NAMES needs GAME_TABLES
+#endif
+#define HB_NAMES    ((unsigned char *)0x03D8)   /* 4 x 8 characters, ASCII, 0 = end */
+static void handoff_names(void);
+#endif
 
 /* result the game leaves at $033C: "BR", reason, UCI socket */
 #define RESULT      ((unsigned char *)0x033C)
@@ -364,6 +371,9 @@ static void start_session(void)
     memcpy(HB + HB_MYMAC, mymac, 6);
     if (drv == DRV_UCI)                       /* the socket the game sends on (net.s, more than two seats) */
         HB[HB_DSTMAC] = send_sock != 0xFF ? send_sock : net_socket();
+#ifdef HANDOFF_NAMES
+    handoff_names();
+#endif
     cfg_save();
     title();
 #if defined(GAME_TABLES) && !defined(SLOT0_NAME)   /* seats without names of their own */

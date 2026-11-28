@@ -3,7 +3,7 @@
 > Part of the **[Commodore 64 Game Server](../../README.md)**. *Online Multiplayer Enabled*: up to four racers, each on their own C64; the computer drives the empty karts.
 
 **Nebula Kart** is a new game, not a port: a pseudo-3D kart racer for the C64 across three alien
-worlds (Dune Run, Ice Ridge, Lava Rift), with parallax skies, hills, jumps, time gates and a sprite
+worlds (Dune Run, Ice Ridge, Lava Rift, Neon Canyon, Moss Moon), with parallax skies, hills, jumps, time gates and a sprite
 multiplexer. Its source lives in its own repository,
 [mfidder2026/nebula-kart](https://github.com/mfidder2026/nebula-kart) (Kick Assembler), here as the
 submodule `nebula-kart`. The game was built for lockstep from the start.
@@ -17,7 +17,7 @@ submodule `nebula-kart`. The game was built for lockstep from the start.
 | Step | State |
 |---|---|
 | 1. Four equal karts | **done**: every person's kart runs the full physics (steering velocity, curves, jumps, crashes, cells, gates, laps, the clock), in the same order on every C64 |
-| 2. Deterministic | **done**: `python tools/dettest.py 6000`: four bots, PAL, PAL with 0-3 frames of waiting per tick and NTSC end in the same game state |
+| 2. Deterministic | **done**: `python tools/dettest.py 9000`: four bots, PAL, PAL with 0-3 frames of waiting per tick and NTSC end in the same game state |
 | 3. Network code for 4 players (`framework/c64/net`) | **done**: `NET_PLAYERS = 4`, the code at `$E000` |
 | 4. Lobby with tables | **done**: the standard lobby; the table's option is the race |
 | 5. End-to-end test | **done** over WiC64 in VICE: 2 players (41 matching checksums), 4 players (204 matching checksums in 2 minutes), back to the lobby after the race. **RR-Net and a real C64 Ultimate: not yet tested** |
@@ -27,14 +27,16 @@ submodule `nebula-kart`. The game was built for lockstep from the start.
 Load the disk's first file, `nebula`: the framework's standard lobby, with **tables**.
 
 - `N` opens a table: choose the race with the joystick or the cursor keys, FIRE opens it:
-  - **The cup**: Dune Run, Ice Ridge and Lava Rift, three laps each;
-  - **Dune Run**, **Ice Ridge** or **Lava Rift**: one race.
+  - **The cup**: Dune Run, Ice Ridge, Lava Rift, Neon Canyon and Moss Moon, three laps each;
+  - **Dune Run**, **Ice Ridge**, **Lava Rift**, **Neon Canyon** or **Moss Moon**: one race.
 - Up to three others sit down (FIRE on a table). The host starts with FIRE whenever they like,
   also alone; the computer drives the empty karts.
 - The players are racers 1-4 in the order they sat down; each uses joystick port 2. Fire or up
   accelerates, down brakes, left and right steer.
 - Every C64 shows the race from its own kart, in its own colour (light blue, green, purple,
-  cyan). The HUD shows your lap, position, speed, time and score.
+  cyan). The HUD shows your lap, position, speed, time and score, and the racers' names from the
+  lobby in their colours (the lobby option `HANDOFF_NAMES`). After each race it shows the
+  finishing order, after the cup the standings by score.
 - The clock: 30 seconds per race, time gates add 10. Out of time, your kart stops until the
   others are done. The race ends when every racer has finished or run out of time; after the
   last race everyone is back at the lobby.
@@ -89,6 +91,6 @@ the source than the submodule.
 | File | What |
 |---|---|
 | `nebula-kart/` | The game (submodule): `src/race.asm`, `src/front.asm`; `src/netgame.asm` and `src/netgame.inc` for the network build |
-| `lobby/game.h` | The standard lobby's settings: game id 9, tables with the race as the option |
+| `lobby/game.h` | The standard lobby's settings: game id 9, tables with the race as the option, `HANDOFF_NAMES` |
 | `tools/build.py` | `net.s` per network type, the game with Kick Assembler (`-define NET`), the packer, the lobby, the disk |
 | `tools/dettest.py` | The determinism test (`DETTEST`: four bots, no network) |
