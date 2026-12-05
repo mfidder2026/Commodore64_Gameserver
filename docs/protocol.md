@@ -389,6 +389,12 @@ server's checksum compare and the bots work without new code.
   waiting, the C64 repeats its last INPUT.
 - Every INPUT repeats the last *window* inputs, so a lost packet is covered by
   the next one.
+- A receiver takes an input only for the tick right after the newest one it
+  has, never across a gap: after lost packets it would otherwise run a tick
+  with an input it never got (a desync). While waiting, every other repeat
+  carries the window that ends *window*/2 ticks earlier, so a C64 that fell
+  behind after lost packets still gets the tick it needs (`net.s`:
+  `resend_input`).
 - Every 64 ticks the C64 puts a checksum of the game state at the start of
   that tick into its INPUT messages. The server compares the checksums of the
   two players for the same tick. If they differ, it sends SESSION_END with
@@ -484,7 +490,7 @@ input delay is 3; a WiC64 sends every other tick, with an input delay of 4.
 
 ## Game: M.U.L.E. (id `$06`, version `$01`, module `lockstep`, tables)
 
-The framework's network code for up to four players (`NET_PLAYERS = 4`): a table instead of an
+The framework's network code for four players (`NET_PLAYERS = 4`): a table instead of an
 invitation (see the tables above). The slots are the seats; the table's option is the level.
 Seats without a player are played by M.U.L.E.'s own computer players. The server relays INPUT
 with type `$80 + slot`. One tick is one virtual frame. Input byte bit 6 (Q, any player) ends

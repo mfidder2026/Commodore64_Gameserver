@@ -14,7 +14,7 @@ comments, docs and commit messages.
 |---|---|---|
 | `server/` | The game server (C#/.NET 8): core, transports, game modules, bots, dashboard, tests | all games |
 | `framework/c64/lobby/` | The standard C64 lobby (cc65) with Ultimate/WiC64/RR-Net drivers; `tables.c` for games with tables (`GAME_TABLES`) | every game with `"lobby": "framework"` |
-| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 4` for up to four players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy (Bubble Bobble still has its own copy, `src/bbnet.s`) |
+| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 2-8` for more than two players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy, Mijnmol (Bubble Bobble still has its own copy, `src/bbnet.s`) |
 | `framework/c64/packer/` | LZ packer + self-extracting loader | games that need it |
 | `framework/c64/linktest/` | The C64 Ultimate link test (cc65): two C64s directly, the firmware's `$0A` (UDP from a fixed local port) or RR-Net; uses the lobby's `uci.s` and `rrnet.s` | `RELEASE/tools/linktest.d64` |
 | `framework/tools/c64env.py` | Finds VICE and cc65 | every build/test script |
@@ -200,6 +200,12 @@ Wor) and the game still meets the standard above.
 - **Python tools** import `c64env` for VICE/cc65. Never hard-code paths to a user's machine.
 - **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`.
   Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`.
+  A remote monitor command stops that C64 until it answers: in a network test keep them short
+  (`vicemon.monitor(..., wait=0.3)`), or every other C64 waits too.
+- **VICE's WiC64 loses data a C64 does not read for 30 frames** (VICE 3.10: after a TCP read it keeps
+  reading the socket by itself and drops what nobody asked for). An online game must keep ticking (and
+  so reading) through its pauses, title cards and scenes; `NET_WIC_POLL_EVERY` in `netgame.inc` adds a
+  read every n ticks. Symptom: a session that stalls after a pause, a C64 whose `wic_need` is nonsense.
 - **cc65 pitfalls:**
   - `'\r'` is not RETURN; use `CH_ENTER`.
   - `cl65 -t c64` translates character literals to PETSCII. In `.s` files write `$52`, not `'R'`, for ASCII protocol bytes.
