@@ -13,8 +13,8 @@ The game's game.json has a "nettest" section:
 
 Player A ("ALICE") invites, player B ("BOB") accepts; the test disk's bot plays
 on both C64s (cfg bot=1). --bot: only ALICE, who invites the server's bot.
---players N (2-4, games with tables): ALICE opens a table, BOB, CARL and DORA
-sit down, and ALICE starts it when N players sit there (cfg seats=N); --option N:
+--players N (2-8, games with tables): ALICE opens a table, BOB, CARL, DORA, EVE,
+FRED, GINA and HANK sit down, and ALICE starts it when N players sit there (cfg seats=N); --option N:
 the table's option (cfg option=N, e.g. the level).
 --wic64: VICE's WiC64 emulation (TCP to 127.0.0.1:6466) instead of RR-Net
 (raw Ethernet through the server's pcap interface: $NPCAP_IF or --iface).
@@ -38,7 +38,9 @@ import vicemon
 
 DEFAULT_IF = r"\Device\NPF_{BD187BD7-EF69-4A3B-B098-BEC90E6A20AA}"
 PLAYERS = [("a", "ALICE", "I", "021111111101", 6520), ("b", "BOB", "A", "021111111102", 6521),
-           ("c", "CARL", "A", "021111111103", 6522), ("d", "DORA", "A", "021111111104", 6523)]
+           ("c", "CARL", "A", "021111111103", 6522), ("d", "DORA", "A", "021111111104", 6523),
+           ("e", "EVE", "A", "021111111105", 6524), ("f", "FRED", "A", "021111111106", 6525),
+           ("g", "GINA", "A", "021111111107", 6526), ("h", "HANK", "A", "021111111108", 6527)]
 
 
 def arg(name: str, default: str | None = None) -> str | None:
@@ -83,6 +85,7 @@ def main() -> None:
         exe = os.path.join(srv_dir, "bin", "C64GameServer.exe")
         subprocess.run(["dotnet", "build", os.path.join(c64env.SERVER, "src", "C64GameServer"), "-c", "Release",
                         "-o", os.path.dirname(exe), "-v", "q"], check=True, stdout=subprocess.DEVNULL)
+        cmd = [exe] if os.name == "nt" else ["dotnet", os.path.join(srv_dir, "bin", "C64GameServer.dll")]
         entry = dict(nt["server"], bots=[nt["bot"]] if vs_bot else [])
         with open(os.path.join(srv_dir, "server.json"), "w") as f:
             json.dump({"gamePort": 6465, "tcpPort": 6466, "dashboardPort": 8080, "logFile": "server.log",
@@ -90,7 +93,7 @@ def main() -> None:
                       f, indent=1)
         if os.path.exists(log):
             os.remove(log)
-        server = subprocess.Popen([exe, "server.json"], cwd=srv_dir, stdout=subprocess.DEVNULL,
+        server = subprocess.Popen([*cmd, "server.json"], cwd=srv_dir, stdout=subprocess.DEVNULL,
                                   stderr=subprocess.DEVNULL)
     c1541 = c64env.vice("c1541")
     count = int(arg("--players", "2"))
@@ -136,7 +139,8 @@ def main() -> None:
             for tag, *_, port in players:
                 try:
                     path = os.path.join(build_dir, f"net_{tag}_{n}.png").replace("\\", "/")
-                    vicemon.monitor(port, f'screenshot "{path}" 2')
+                    vicemon.monitor(port, f'screenshot "{path}" 2', wait=0.3)  # the monitor
+                    # stops this C64: waiting long for an answer would stall the whole session
                 except OSError:
                     pass
     finally:

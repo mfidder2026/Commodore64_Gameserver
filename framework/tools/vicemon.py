@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import re
+import signal
 import socket
 import subprocess
 import time
@@ -59,11 +60,49 @@ def monitor(port: int, *cmds: str, wait: float = 2.0) -> str:
     return out
 
 
+_trap_args: list[str] | None = None
+
+
+def virtual_drive_args() -> list[str]:
+    """VICE's fast virtual drive 8: "-virtualdev8" up to VICE 3.8; VICE 3.9 and later call it a trap
+    device ("-busdevice8 -trapdevice8"). Asks this VICE's -help once; when that says nothing, the old
+    option."""
+    global _trap_args
+    if _trap_args is None:
+        try:
+            r = subprocess.run([c64env.vice("x64sc"), "-help"], capture_output=True, text=True, timeout=30,
+                               errors="replace")
+            text = r.stdout + r.stderr
+        except (OSError, subprocess.TimeoutExpired):
+            text = ""
+        new = "-trapdevice8" in text and "-virtualdev8" not in text
+        _trap_args = ["-busdevice8", "-trapdevice8"] if new else ["-virtualdev8"]
+    return _trap_args
+
+
+class Vice(subprocess.Popen):
+    """A VICE started by start(). On macOS and Linux, x64sc may be a script that starts the emulator
+    as a child: kill() stops the whole process group."""
+
+    def kill(self) -> None:
+        if os.name != "nt":
+            try:
+                os.killpg(self.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            return
+        super().kill()
+
+
 def start(disk: str, port: int, extra: list[str] | None = None, pal: bool = True) -> subprocess.Popen:
+    """VICE with the remote monitor on port; "-virtualdev8" in extra becomes this VICE's option for it."""
+    opts = []
+    for a in extra or []:
+        opts += virtual_drive_args() if a == "-virtualdev8" else [a]
     args = [c64env.vice("x64sc"), "-default", "-minimized", "-sounddev", "dummy", *(["-pal"] if pal else []),
-            "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}", *(extra or []),
+            "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}", *opts,
             "-autostart", disk]
-    return subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return Vice(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
 
 
 def parse_registers(out: str) -> dict[str, int] | None:
