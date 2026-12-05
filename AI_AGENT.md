@@ -203,6 +203,9 @@ Wor) and the game still meets the standard above.
 - **cc65 pitfalls:**
   - `'\r'` is not RETURN; use `CH_ENTER`.
   - `cl65 -t c64` translates character literals to PETSCII. In `.s` files write `$52`, not `'R'`, for ASCII protocol bytes.
+  - Keep the sources building with cc65 2.18 too (Homebrew on macOS): it puts the names of every enum, even
+    one inside a function, in one scope (so `main.c`'s states and `tables.c`'s `T_...` states differ), and a
+    `?:` between a `const char *` and a string literal needs a `(const char *)` cast.
 - **Secrets**: never write tokens, passwords or personal IP addresses into the repository. Screenshots of
   the dashboard get their IP addresses masked.
 - **Generated files**: `build/`, `server/**/bin|obj|publish`, `server.json`, `server.log` and

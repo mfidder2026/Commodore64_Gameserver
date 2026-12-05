@@ -401,7 +401,11 @@ static void draw_table(const char *host, unsigned char y)
         cclearxy(0, y + i, 40);
         gotoxy(2, y + i);
         textcolor(COLOR_GRAY2);
+#ifdef SEAT_NAMES
+        cprintf("%-8s", seat_names[i]);
+#else
         cprintf("%s %u  ", SEAT_NAME, i + 1);
+#endif
         textcolor(COLOR_WHITE);
         if (i == 0) put_nick(host, 0);
         else if (i <= nseats) {
@@ -409,7 +413,7 @@ static void draw_table(const char *host, unsigned char y)
             if (seats[i - 1].jid == my_jid) cputs(" (you)");
         } else {
             textcolor(COLOR_GRAY2);
-            cputs("computer");
+            cputs(EMPTY_SEAT_TEXT);
             textcolor(COLOR_WHITE);
         }
     }
@@ -598,7 +602,7 @@ static void table_join(void)
                 if (drv == DRV_UCI) cprintf(" (%s)", peer_ip);
                 cclearxy(0, 3, 40);
                 gotoxy(0, 3);
-                cprintf("%s: %s", TABLE_OPTION_NAME, d_option < NOPTIONS ? option_text[d_option] : "?");
+                cprintf("%s: %s", TABLE_OPTION_NAME, d_option < NOPTIONS ? option_text[d_option] : (const char *)"?");
                 draw_table(peer_nick, 5);
                 dline(23, COLOR_YELLOW, seat_of(my_jid) == 0xFF ? "Asking for a seat.   <-: back"
                                                                  : "Waiting for the host to start.  <-: back");

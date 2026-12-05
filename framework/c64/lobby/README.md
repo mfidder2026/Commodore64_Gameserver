@@ -67,6 +67,10 @@ docs/protocol.md): a host opens a table with an option, others sit down, the hos
 #define SEAT_NAME         "colonist"      /* "You are colonist 2." */
 ```
 
+Optional: `SEAT_NAMES "Moos", "Mies", ...` (one name per seat, shown instead of
+"colonist 2" at the table and in "You are Mies."), and `EMPTY_SEAT_TEXT "-"` for an
+empty seat (default "computer": the game plays it).
+
 The option reaches the game as start parameter 3 (handoff byte 11, bits 4-7).
 
 Build, as in `games/bubblebobble/tools/build.py`:

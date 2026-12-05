@@ -14,3 +14,6 @@ server.log
 /RELEASE/my-disks/
 /RELEASE/vice-path.txt
 /RELEASE/rrnet-interface.txt
+
+# cl65 objects (cc65 2.18 leaves them next to the lobby sources)
+/framework/c64/lobby/*.o

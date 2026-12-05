@@ -92,7 +92,7 @@ static unsigned char auto_option;        /* config "option": the option of that 
 #endif
 static unsigned char cfg_dirty;
 static unsigned char direct_role;        /* 'h' / 'j': the last game was head-to-head (direct.c) */
-static unsigned char direct_session;     /* 1: this session is head-to-head (handoff flags bits 1-2) */
+static unsigned char direct_session;     /* 1: this session is head-to-head (handoff flags bits 1-3) */
 static unsigned char send_sock = 0xFF;   /* head-to-head for more than two: the broadcast socket */
 
 static unsigned char drv;                /* DRV_* */
@@ -366,7 +366,12 @@ static void start_session(void)
         HB[HB_DSTMAC] = send_sock != 0xFF ? send_sock : net_socket();
     cfg_save();
     title();
-#if defined(GAME_TABLES) && !defined(SLOT0_NAME)   /* seats without names of their own */
+#if defined(GAME_TABLES) && defined(SEAT_NAMES)    /* every seat has a name */
+    {
+        static const char *const names[] = { SEAT_NAMES };
+        cprintf("You are %s.\r\n\r\nLoading the game...", names[slot]);
+    }
+#elif defined(GAME_TABLES) && !defined(SLOT0_NAME) /* seats without names of their own */
     cprintf("You are %s %u.\r\n\r\nLoading the game...", SEAT_NAME, slot + 1);
 #else
     cprintf("You play %s.\r\n\r\nLoading the game...", slot ? SLOT1_NAME : SLOT0_NAME);
