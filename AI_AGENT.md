@@ -187,6 +187,23 @@ Wor) and the game still meets the standard above.
   `python ../../framework/tools/nettest.py . 300 --players 2` (`--players 1`: alone against the computer;
   `--option N`: the table's option, 8-15 private).
 
+### Mijnmol (`games/mijnmol`)
+
+- An original game with its own source (Kick Assembler 5, `src/*.asm`); all data comes from the Python
+  tools in `tools/` (graphics as text art, levels in `levels.txt`/`arenas.txt`). Texts in English and
+  Dutch (`src/texts.asm`, build option `LANG_NL`): every new text goes into both languages.
+- One memory image with everything in its final place, packed by `framework/c64/packer` (entry `$080D`);
+  the handoff stays at `$03C0`. `net.s` (`NET_PLAYERS = 8`) is assembled per driver and all three lie at
+  `$8C00`; the game copies the lobby's one to `$B000`. Moles and dynamite at `$8540-$85FF`, the music's
+  variables at `$8600`: keep them apart, the checksum covers the first, not the second.
+- Mole i is sprite i and slot i; beasts take the sprites the moles leave free. Everything the game
+  decides must depend only on the inputs, the seed and the frame count (lockstep, 2 frames a tick).
+  Online, `waitframe` runs `get_inputs` itself in a frame that has none (pauses, the lift scene): the
+  ticks never stop during a session, and every C64 must call `waitframe` equally often.
+- The 4-player adapter (user port) is only read in local games: online a WiC64 may sit there.
+- `python tools/smoketest.py` (every mode in VICE); `python ../../framework/tools/nettest.py . 300
+  --players N [--option 1] [--wic64]` (N up to 8; option 0 co-op, 1 battle).
+
 ## Open framework work
 
 - Bubble Bobble still uses its own copy of the network code (`games/bubblebobble/src/bbnet.s`). Move it to

@@ -515,6 +515,16 @@ One tick is one round of the game's main loop (white's pass and black's). Input 
 (Q) ends the game for both. The default input delay is 3; a WiC64 sends every other tick,
 with an input delay of 4.
 
+## Game: Mijnmol (id `$09`, version `$01`, module `lockstep`, tables)
+
+The framework's network code for up to eight players (`NET_PLAYERS = 8`) at a table of eight
+seats; slot i plays mole i (Moos, Mies, Bram, Saar, Joop, Fien, Kees, Lot). The table's option
+is the game: 0 co-op (2-4 moles; with more players the game plays a battle), 1 battle (2-8).
+A host alone at the table plays solo. The server relays INPUT with type `$80 + slot`. One tick
+is two frames (25 per second); the game reads both joysticks and the keyboard (`NET_INPUT`).
+Input byte bit 6 (Q, any player) ends the game for all. The default input delay is 2; a WiC64
+sends every other tick, with an input delay of 4.
+
 ## Game: Relay demo (id `$02`, module `relay`)
 
 No start parameters. The server forwards every game message unchanged to the

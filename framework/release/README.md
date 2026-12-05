@@ -18,6 +18,8 @@ information is in the [main README](../README.md).
 | `games/mule.d64` | M.U.L.E. OME (2-4 players) |
 | `games/archon.d64` | Archon OME |
 | `games/spyvsspy.d64` | Spy vs Spy OME |
+| `games/mijnmol.d64` | Mijnmol (1-8 players, tables; English) |
+| `games/mijnmol-nl.d64` | Mijnmol in Dutch |
 | `server/win-x64/` | The server for Windows (no .NET installation needed) |
 | `server/linux-x64/` | The server for Linux on a PC (also used by the Dockerfile) |
 | `server/linux-arm64/` | The server for a Raspberry Pi with a 64-bit OS (also used by the Dockerfile) |
@@ -92,6 +94,7 @@ The lobby shows everyone online for the game, people and bots.
 | M.U.L.E. OME (2-4 players, tables) | yes | yes | yes |
 | Archon OME | yes | yes | yes |
 | Spy vs Spy OME (1-2 players, tables) | yes | yes | yes |
+| Mijnmol (1-8 players, tables) | yes | yes | yes |
 
 > The server is for your own network (LAN). It has no encryption or passwords: do not open its ports to the internet.
 

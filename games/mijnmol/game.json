@@ -1,0 +1,25 @@
+{
+  "id": 9,
+  "name": "Mijnmol",
+  "title": "Mijnmol",
+  "short": "Mijnmol",
+  "module": "lockstep",
+  "lobby": "framework",
+  "build": ["python", "tools/build.py", "disk"],
+  "disk": "build/mijnmol.d64",
+  "extra_disks": {
+    "mijnmol-nl.d64": {"source": "build/mijnmol-nl.d64", "about": "the Dutch version"}
+  },
+  "tests": [["python", "tools/smoketest.py"], ["python", "tools/smoketest.py", "--lang", "nl"]],
+  "readme": "README.md",
+  "nettest": {
+    "testdisk": ["python", "tools/build.py", "testdisk"],
+    "disk": "build/mijnmol-test.d64",
+    "cfg": "mijnmol.cfg",
+    "server": {"id": 9, "name": "Mijnmol", "module": "lockstep", "version": 1,
+               "minPlayers": 1, "maxPlayers": 8, "tables": true,
+               "settings": {"inputDelay": 2, "inputDelayWiC64": 4, "inputTimeoutSeconds": 20,
+                            "loadTimeoutSeconds": 1800}},
+    "bot": "-"
+  }
+}

@@ -67,6 +67,7 @@ the repository (*Code → Download ZIP*) and open that folder:
 | ![](games/mule/docs/images/tables.png) | **M.U.L.E. OME**<br>Up to four colonists on planet Irata; the computer plays the empty seats. The lobby has tables. | 6 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mule](games/mule/README.md) |
 | ![](games/archon/docs/images/board.png) | **Archon OME**<br>The light side against the dark side: a chess-like board, every capture a real-time battle. The standard lobby. | 7 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/archon](games/archon/README.md) |
 | ![](games/spyvsspy/docs/images/split-screen.png) | **Spy vs Spy OME**<br>White against black in the embassy: traps, fights, the airport. The lobby has tables; alone, you play against the computer's spy. Optional: each C64 shows only its own spy. | 8 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/spyvsspy](games/spyvsspy/README.md) |
+| ![](games/mijnmol/docs/images/battle.png) | **Mijnmol**<br>An original game written for this repository: moles with dynamite in a mine. Solo, co-op for 2-4 moles, or a battle of up to eight C64s at one table. English and Dutch. | 9 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mijnmol](games/mijnmol/README.md) |
 
 All games run on the same networks. In VICE the WiC64 emulation is the
 simplest: `RELEASE/vice-wic64.bat` sets it up.
@@ -189,6 +190,23 @@ pass and its demo recorder replays games pass by pass, so a pass became the tick
 which the raster IRQ counted, now run in ticks. The cracker's line is removed; key `L` in the
 lobby loads the original game.
 → [Spy vs Spy OME README](games/spyvsspy/README.md)
+
+### Mijnmol
+
+<p align="center">
+  <img src="games/mijnmol/docs/images/title.png" width="32%" alt="The title picture">
+  <img src="games/mijnmol/docs/images/lift.png" width="32%" alt="The lift scene">
+  <img src="games/mijnmol/docs/images/battle.png" width="32%" alt="Eight moles in a battle">
+</p>
+
+The only game here that is not a classic: an original maze game written in Kick Assembler for
+this repository. Moos the mole blasts his way through the mine with dynamite, past beetles,
+slimers and bats; before every level a lift takes the moles down the shaft. Alone, with up to
+four moles together through the mine (joysticks 3 and 4 on a 4-player adapter), or online at
+a table: co-op for 2-4 moles, or a battle of up to eight C64s, the last mole standing wins the
+round. The framework's `net.s` with eight players; one game file holds all three drivers.
+English (`mijnmol.d64`) and Dutch (`mijnmol-nl.d64`).
+→ [Mijnmol README](games/mijnmol/README.md)
 
 ## How it works
 
@@ -392,6 +410,7 @@ games/
   mule/                     M.U.L.E. OME        (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   archon/                   Archon OME          (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   spyvsspy/                 Spy vs Spy OME      (game.json, README.md, orig, src, lobby/game.h, tools, docs)
+  mijnmol/                  Mijnmol             (game.json, README.md, src, levels, lobby/game.h, tools, docs)
 ```
 
 Each game folder is self-contained and has a `game.json` (id, module, build
@@ -484,6 +503,7 @@ Some older design notes inside the game folders are in Dutch.
 | M.U.L.E. OME | 2, 3 and 4 VICEs over RR-Net and WiC64 at a table, matching checksums (four players: 660 compared in 4 minutes); deterministic with 0-4 human players (PAL, NTSC, delays), up to 50,000 ticks. In VICE about 37 ticks per second (50 on a real C64) |
 | Archon OME | VICE ↔ VICE over RR-Net (10 minutes, 334 checksums compared) and WiC64 and C64 ↔ bot verified, back to the lobby after the game; deterministic over a whole game with 0-2 human players (PAL, NTSC, delays). In VICE about 36 (RR-Net) / 33 (WiC64) ticks per second |
 | Spy vs Spy OME | VICE ↔ VICE at a table over RR-Net and WiC64 (matching checksums), alone against the computer, back to the lobby after the game; the private screen; deterministic with a bot against the computer and with two bots, levels 1-8 (PAL, NTSC, delays). In VICE about 25 passes per second online (34 locally) |
+| Mijnmol | VICE at tables over WiC64: co-op with 2 and 4 C64s, battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums; every mode starts and plays in VICE (`tools/smoketest.py`). In VICE about 15 ticks per second with eight C64s (25 on a real C64). RR-Net and head-to-head not yet tested |
 | Real C64 Ultimate / WiC64 hardware | built, **not yet tested on real hardware** |
 
 ## Credits and legal
