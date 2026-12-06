@@ -67,7 +67,7 @@ the repository (*Code → Download ZIP*) and open that folder:
 | ![](games/mule/docs/images/tables.png) | **M.U.L.E. OME**<br>Up to four colonists on planet Irata; the computer plays the empty seats. The lobby has tables. | 6 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mule](games/mule/README.md) |
 | ![](games/archon/docs/images/board.png) | **Archon OME**<br>The light side against the dark side: a chess-like board, every capture a real-time battle. The standard lobby. | 7 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/archon](games/archon/README.md) |
 | ![](games/spyvsspy/docs/images/split-screen.png) | **Spy vs Spy OME**<br>White against black in the embassy: traps, fights, the airport. The lobby has tables; alone, you play against the computer's spy. Optional: each C64 shows only its own spy. | 8 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/spyvsspy](games/spyvsspy/README.md) |
-| ![](games/mijnmol/docs/images/battle.png) | **Mijnmol**<br>An original game written for this repository: moles with dynamite in a mine. Solo, co-op for 2-4 moles, or a battle of up to eight C64s at one table. English and Dutch. | 9 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mijnmol](games/mijnmol/README.md) |
+| ![](games/mijnmol/docs/images/battle.png) | **Mijnmol**<br>An original game written for this repository: moles with dynamite in a mine. Solo, co-op for 2-4 moles, or a battle of up to eight C64s at one table. English and Dutch. | 10 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mijnmol](games/mijnmol/README.md) |
 
 All games run on the same networks. In VICE the WiC64 emulation is the
 simplest: `RELEASE/vice-wic64.bat` sets it up.

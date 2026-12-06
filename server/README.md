@@ -111,7 +111,7 @@ netsh advfirewall firewall add rule name="C64 Game Server (TCP)" dir=in action=a
       "minPlayers": 1, "maxPlayers": 2, "tables": true,
       "settings": { "inputDelay": 3, "inputDelayWiC64": 4,
                     "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },
-    { "id": 9, "name": "Mijnmol", "module": "lockstep", "version": 1,
+    { "id": 10, "name": "Mijnmol", "module": "lockstep", "version": 1,
       "minPlayers": 1, "maxPlayers": 8, "tables": true,
       "settings": { "inputDelay": 2, "inputDelayWiC64": 4,
                     "inputTimeoutSeconds": 20, "loadTimeoutSeconds": 1800 } },

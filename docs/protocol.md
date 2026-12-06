@@ -515,7 +515,7 @@ One tick is one round of the game's main loop (white's pass and black's). Input 
 (Q) ends the game for both. The default input delay is 3; a WiC64 sends every other tick,
 with an input delay of 4.
 
-## Game: Mijnmol (id `$09`, version `$01`, module `lockstep`, tables)
+## Game: Mijnmol (id `$0A`, version `$01`, module `lockstep`, tables)
 
 The framework's network code for up to eight players (`NET_PLAYERS = 8`) at a table of eight
 seats; slot i plays mole i (Moos, Mies, Bram, Saar, Joop, Fien, Kees, Lot). The table's option

@@ -10,7 +10,7 @@
 #define GAME_H
 
 /* the game on the server (server.json "games": id 9, module "lockstep", up to 8 players) */
-#define GAME_ID       9
+#define GAME_ID       10
 #define GAME_VERSION  1
 
 /* title lines of the lobby screens (max. 40 characters) */
