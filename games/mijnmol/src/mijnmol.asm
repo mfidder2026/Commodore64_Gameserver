@@ -5,6 +5,8 @@
 // tools/title_picture.py, the lift scene from tools/lift_scene.py, the music from tools/music.py.
 // Up to 8 moles (co-op or battle, also online): players.asm; the network code is the game server's
 // framework/c64/net/net.s (tools/build.py).
+// During play the mine fills the whole screen; the score, the lives and every mole's dynamite are shown in the
+// opened upper and lower border (hud.asm).
 // Build options: LANG_NL (Dutch texts), RASTERTIME (the border shows the game loop's time per frame).
 // ============================================================================
 .encoding "screencode_upper"
@@ -12,15 +14,18 @@
 #import "gen_lift.asm"
 #import "gen_title_picture.asm"
 #import "gen_net.asm"
+#import "gen_hud.asm"
 #import "texts.asm"
 
 // ---- memory -----------------------------------------------------------------
 // This file assembles one memory image ($0801-$cfff) with everything in its final place; tools/build.py
 // packs it with the framework's packer (framework/c64/packer), which unpacks it at startup with the
 // screen blanked and jumps to start.
-//   $0801-$3fff code and data              $4000 screen, $4800 charset (font 0-63, tiles 64-159,
-//   lift scene 160-255), $5000 sprites, $5800 lift scene sprites, $5c00/$6000 title picture
-//   $8000-$85ff variables (cleared at startup), $8600 music variables, $8700 buffers, $8800 title picture colors
+//   $0801-$3fff code and data              $4000 screen, $4400 border HUD sprites, $4800 charset (font 0-63,
+//   tiles 64-159, lift scene 160-255), $5000 sprites (then the battle's upper border), $5800 lift scene
+//   sprites, $5c00/$6000 title picture
+//   $8000-$85ff variables (cleared at startup), $8600 music variables, $8640 border HUD variables,
+//   $8700 buffers, $8800 title picture colors
 //   $8c00 the network code for Ultimate, RR-Net and WiC64 (one of them is copied to $b000)
 //   $a000 multi-player code and the arenas  $b000 network code      $c000 music
 // BASIC is off ($01 = $36), so $a000-$bfff is RAM.
@@ -28,6 +33,19 @@
 .const CHARSET = $4800
 .const SPRDATA = $5000
 .const LIFTSPR = $5800          // lift scene sprites (tools/lift_scene.py), up to 16
+.const HUDBAR  = $4400          // border HUD (hud.asm, tools/border_hud.py): the lower border, one sprite per mole
+.const HUDTOPC = $4600          //   the upper border in solo and co-op (8 sprites)
+.const HUDTOPB = $5580          //   the upper border in a battle (4 sprites, after the game's sprites)
+.const HUD_TOP_Y = 26           //   upper border sprites (their text in rows 14-20: lines 40-46)
+.const HUD_BAR_Y = 253          // lower border sprites
+.const IRQ_TOP   = 48
+.const IRQ_BAR   = 234
+.const IRQ_OPEN  = 248
+.const IRQ_UPPER = 290
+.const HUD_GREY  = 11           // a mole that is down
+.const HUD_TEXT  = 3            // the upper border
+.const HUD_HURRY = 2            // the clock in its last ten seconds
+.const D011_GAME = $1f          // display on, 25 rows, fine scroll 7
 .const SPRPTR  = SCREEN + $3f8
 .const COLRAM  = $d800
 .const SPR0    = (SPRDATA - $4000) / 64
@@ -46,12 +64,14 @@
 .label BOMBS  = $8540          // dynamite: 4 arrays of NBOMB bytes
 .label PV     = $8580          // per-mole variables: 16 fields of 8 bytes (players.asm)
                                 // $8600-$863f: the music player's variables (music.asm)
+.label HUDV   = $8640          // the border HUD's variables (hud.asm, $8640-$86bf): not part of the game's state
 .const OBJBUF  = $8700          // objects of the level being loaded (OBJ_SIZE bytes)
 .const NET_TAIL = $8780         // net.s: net_end's last part (128 bytes, netgame.inc)
 .const PICCOL  = $8800          // title picture: color RAM (%11), 1000 bytes
 .const NETSRC  = $8c00          // the three network drivers, one after the other
 .const EXTRA   = $a000          // multi-player code and arenas
 .const NETCODE = $b000          // net.s from the game server (one of the three drivers)
+.const YPOS_TOP = 52            // sprite y of row 0 of the mine (screen row 0, fine scroll 7: line 55)
 
 // cell types
 .const T_FLOOR  = 0
@@ -183,6 +203,33 @@
 .label SPRON    = VARS+$c8
 .label LBASEX   = VARS+$d0      // lift scene: x of each sprite before the sway (8 bytes)
 
+.label BORDER   = HUDV+0        // 1 = the border HUD is on (the raster IRQs, hud.asm)
+.label IRQST    = HUDV+1        // the next raster IRQ: 0 IRQ_TOP, 1 IRQ_BAR, 2 IRQ_OPEN, 3 IRQ_UPPER
+.label HUDOK    = HUDV+2        // 1 = a PAL C64 (pal_check): the border HUD may go on
+.label HUDK     = HUDV+3        // hud_step: which mole and which digit
+.label HUDTMP   = HUDV+4
+.label BARON    = HUDV+5        // the lower border: sprites on, x bit 8
+.label BARXH    = HUDV+6
+.label TOPON    = HUDV+7        // the upper border: sprites on, x bit 8, number of digits
+.label TOPXH    = HUDV+8
+.label TOPN     = HUDV+9
+.label DSPRXH   = HUDV+10       // the game's sprites for IRQ_TOP: x bit 8, on
+.label DSPRON   = HUDV+11
+.label BARX     = HUDV+$10      // 8 bytes each: lower border x and color
+.label BARC     = HUDV+$18
+.label TOPX     = HUDV+$20      // upper border x, sprite pointer, color, group (tools/border_hud.py)
+.label TOPP     = HUDV+$28
+.label TOPC     = HUDV+$30
+.label TOPG     = HUDV+$38
+.label TOPSLO   = HUDV+$40      // upper border digits: where, from which byte, how
+.label TOPSHI   = HUDV+$48
+.label TOPSRC   = HUDV+$50
+.label TOPHOW   = HUDV+$58
+.label DSPRX    = HUDV+$60      // the game's sprites for IRQ_TOP (sprites_shadow)
+.label DSPRY    = HUDV+$68
+.label DSPRP    = HUDV+$70
+.label DSPRC    = HUDV+$78
+
 // 8 bytes per field, one per mole (X = 0 Moos, 1 Mies, ...); the first 11 in the same order as
 // PTX..PSPEED. The game moves one mole at a time: load_player puts its values in PTX..,
 // save_player stores them back.
@@ -275,6 +322,11 @@ start:
         sta TESTKEYS,x          // test bytes, dynamite, moles ($8500-$85ff)
         inx
         bne !-
+        ldx #$7f
+!:      sta HUDV,x              // the border HUD: off
+        dex
+        bpl !-
+        jsr pal_check
         jsr read_handoff
         lda #1
         sta MUSICON
@@ -351,12 +403,6 @@ NETSRCLO: .byte <net_uci_src, <net_rr_src, <net_wic_src
 NETSRCHI: .byte >net_uci_src, >net_rr_src, >net_wic_src
 NETLENLO: .byte <(net_rr_src - net_uci_src), <(net_wic_src - net_rr_src), <(net_src_end - net_wic_src)
 NETLENHI: .byte >(net_rr_src - net_uci_src), >(net_wic_src - net_rr_src), >(net_src_end - net_wic_src)
-
-irq:                            // via the KERNAL ($0314); $ea81 restores the registers
-        lda #1
-        sta $d019
-        jsr music_tick
-        jmp $ea81
 
 nmi:    rti
 
@@ -1290,12 +1336,12 @@ level_start:
         jsr clearscreen
         jsr load_level
         jsr draw_field
-        jsr hud_static
-        lda #$1b                // display on, 25 rows
+        lda #D011_GAME          // display on, 25 rows, fine scroll 7: the mine in the middle (hud.asm)
         sta $d011
         lda #0
         sta LEVELDONE
         jsr sprites_prepare
+        jsr hud_init            // the score and the rest in the border
         lda NETDRV              // network: don't wait for the keys of this C64 (both C64s in step)
         bne game
         jsr wait_release
@@ -1340,7 +1386,7 @@ level_done:
         jsr sfx
         lda #$10                // 1000 points
         jsr add_mid
-        jsr hud_update
+        jsr hud_refresh
         lda #100
         jsr wait_frames
         inc LEVEL
@@ -1531,88 +1577,6 @@ draw_field:
         cpx #240
         bne !-
         rts
-
-hud_static:
-        lda MODE
-        cmp #2
-        bne !+
-        jmp battle_hud_static
-!:      Print(0, 0, t_level, 3)
-        Print(HUD_LIVES, 0, t_lives, 3)
-        Print(16, 0, t_score, 3)
-        lda #1
-        sta COLRAM+HUD_LEVEL_NUM
-        sta COLRAM+14
-        ldx #5
-!:      sta COLRAM+22,x
-        dex
-        bpl !-
-        lda MODE
-        bne !coop+
-        Print(29, 0, t_dyn, 3)
-        Print(34, 0, t_fire, 3)
-        lda #1
-        sta COLRAM+32
-        sta COLRAM+38
-        rts
-!coop:  ldx NPL                 // co-op: who is who, two letters in the mole's color
-        dex
-!:      ldy CHUDCOL,x
-        lda PCOLTXT,x
-        sta COLRAM,y
-        sta COLRAM+1,y
-        txa
-        asl
-        stx PLOOP
-        tax
-        lda ABBR,x
-        sta SCREEN,y
-        lda ABBR+1,x
-        sta SCREEN+1,y
-        ldx PLOOP
-        dex
-        bpl !-
-        rts
-
-hud_update:
-        lda MODE
-        cmp #2
-        bne !+
-        jmp battle_hud_update
-!:      lda LEVEL
-        clc
-        adc #49
-        sta SCREEN+HUD_LEVEL_NUM
-        lda LIVES
-        ora #48
-        sta SCREEN+14
-        ldx #0
-        ldy #0
-!:      lda SCORE,x
-        lsr
-        lsr
-        lsr
-        lsr
-        ora #48
-        sta SCREEN+22,y
-        iny
-        lda SCORE,x
-        and #$0f
-        ora #48
-        sta SCREEN+22,y
-        iny
-        inx
-        cpx #3
-        bne !-
-        lda MODE
-        bne !+
-        lda P_MAXB
-        ora #48
-        sta SCREEN+32
-        lda P_RANGE
-        ora #48
-        sta SCREEN+38
-!:      rts
 
 // ---- drawing ------------------------------------------------------------------
 drawcell:                       // X = cell; preserves X
@@ -2459,6 +2423,7 @@ enemy_die:
 // ---- sprites ------------------------------------------------------------------
 sprites_off:
         lda #0
+        sta BORDER              // the border HUD off first (its raster IRQs leave the sprites alone)
         sta $d015
         sta SPRON
         rts
@@ -2600,7 +2565,10 @@ player_sprite:                  // X = mole, Y = sprite
 !gone:  rts
 
 sprites_write:                  // shadow -> VIC (just after the raster line)
-        lda #0
+        lda BORDER
+        beq !+
+        jmp sprites_shadow      // the border HUD is on: IRQ_TOP writes them (hud.asm)
+!:      lda #0
         sta TMP
         ldx #0
         ldy #0
@@ -2702,7 +2670,7 @@ SFX_T:  .byte 0,  6,   44,  14,  48,  22,  50,  14,  200
 MUL20:  .fill 12, i*20
 XLO:    .fill 20, <(24 + i*16)
 XHI:    .fill 20, >(24 + i*16)
-YPOS:   .fill 12, 56 + i*16
+YPOS:   .fill 12, YPOS_TOP + i*16
 DELTA:  .byte 256-20, 20, 255, 1                // up, down, left, right
 BIT:    .byte 1, 2, 4, 8, 16, 32, 64, 128
 ARMG:   .byte G_FIRE_V, G_FIRE_V, G_FIRE_H, G_FIRE_H
@@ -2716,15 +2684,13 @@ PCOL:    .byte  12,  2,   14,  13,  8,   3,   4,   1
 PCOLTXT: .byte  1,   2,   6,   5,   7,   3,   4,   1
 NAMELO:  .byte <t_name0, <t_name1, <t_name2, <t_name3, <t_name4, <t_name5, <t_name6, <t_name7
 NAMEHI:  .byte >t_name0, >t_name1, >t_name2, >t_name3, >t_name4, >t_name5, >t_name6, >t_name7
-ABBR:    .text NAME0.substring(0, 2) + NAME1.substring(0, 2) + NAME2.substring(0, 2) + NAME3.substring(0, 2)
-         .text NAME4.substring(0, 2) + NAME5.substring(0, 2) + NAME6.substring(0, 2) + NAME7.substring(0, 2)
 ESHAPE: .byte 0, S_BEETLE_A, S_SLIMER_A, S_BAT_A
 ECOL:   .byte 0, 4, 5, 14
 EPOINTS:.byte 0, $01, $02, $04
 FLASHCOL: .byte 1, 3, 7, 1, 3, 7, 5, 3
 SWAY:   .byte 0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, $ff, $ff, $fe, $ff, $ff   // sway of the cage
-CELLLO: .fill 240, <(40 + 80*floor(i/20) + 2*(i - 20*floor(i/20)))
-CELLHI: .fill 240, >(40 + 80*floor(i/20) + 2*(i - 20*floor(i/20)))
+CELLLO: .fill 240, <(80*floor(i/20) + 2*(i - 20*floor(i/20)))     // the mine: screen rows 0-23
+CELLHI: .fill 240, >(80*floor(i/20) + 2*(i - 20*floor(i/20)))
 ROWLO:  .fill 25, <(SCREEN + i*40)
 ROWHI:  .fill 25, >(SCREEN + i*40)
 
@@ -2734,10 +2700,6 @@ t_level:      .text TX_LEVEL
 t_lives:      .text TX_LIVES
               .byte $ff
 t_score:      .text TX_SCORE
-              .byte $ff
-t_dyn:        .text TX_DYN
-              .byte $ff
-t_fire:       .text TX_FIRE
               .byte $ff
 t_gameover:   .text TX_GAMEOVER
               .byte $ff
@@ -2766,6 +2728,8 @@ t_name6:      .text NAME6
 t_name7:      .text NAME7
               .byte $ff
 
+#import "hud.asm"
+
 // ---- data ---------------------------------------------------------------------
 TILECOL:    .import binary "tile_colors.bin"
 titledata:  .import binary "title.bin"
@@ -2778,6 +2742,12 @@ code_end:
 .errorif code_end > SCREEN, "code and data run into VIC bank 1"
 
 // ---- VIC bank 1 ($4000-$7fff) --------------------------------------------------
+*= HUDBAR "Border HUD: the moles"
+            .import binary "hud_bar.bin"        // tools/border_hud.py: 8 sprites
+*= HUDTOPC "Border HUD: upper border"
+            .import binary "hud_top_coop.bin"   // 8 sprites
+hud_top_end:
+.errorif hud_top_end > CHARSET, "the border HUD runs into the font"
 *= CHARSET "Font"
             .import binary "font.bin"           // screen codes 0-63
 *= CHARSET+64*8 "Tiles"
@@ -2791,7 +2761,11 @@ lift_chars_end:
 *= SPRDATA "Sprites"
             .import binary "sprites.bin"
 sprites_end:
-.errorif sprites_end > LIFTSPR, "too many sprites"
+.errorif sprites_end > HUDTOPB, "too many sprites (the battle's upper border follows them)"
+*= HUDTOPB "Border HUD: upper border, battle"
+            .import binary "hud_top_battle.bin" // 4 sprites
+hud_topb_end:
+.errorif hud_topb_end > LIFTSPR, "the battle's upper border runs into the lift scene sprites"
 *= LIFTSPR "Lift sprites"
             .import binary "lift_sprites.bin"
 lift_sprites_end:

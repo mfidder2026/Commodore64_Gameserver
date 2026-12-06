@@ -11,7 +11,8 @@ level of the mine, looks for the hidden ladder down. His friends Mies, Bram, Saa
 and Lot can help, or fight him for the mine.
 
 ## Rules
-- The field is 20 x 12 cells of 16 x 16 pixels; the top row shows the level, lives and score.
+- The field is 20 x 12 cells of 16 x 16 pixels and fills the whole screen; the level, the lives, the
+  score and every mole's dynamite live in the border (see Screens).
 - **Granite** (grey) cannot be destroyed. **Loose earth** (brown) can be blasted away.
 - **Dynamite** is dropped with fire/space. After a little over two seconds it explodes in a cross.
   The fire stops at granite and earth, and sets off other dynamite at once (a chain reaction).
@@ -78,8 +79,13 @@ devices in the settings.
   smoothly upward past timber, lanterns and guide rails, the cage sways gently, the moles blink now
   and then. After a lost life the ride is shorter. A framed panel shows the level, its name and the
   lives.
-- **Battle**: before every round a screen with the round, the arena and the score of every mole;
-  in the arena the top row shows the round, the clock and every mole's initial with its wins.
+- **In the mine**: the field fills the screen; everything else is in the opened top and bottom
+  border (a PAL C64; on NTSC the border stays closed and so does the HUD). Top: the level, the lives
+  and the score, or in a battle the round and the clock (red in the last ten seconds). Bottom: one
+  sprite per mole in its own color with its name, a bomb with the number of sticks it may lay, a
+  flame with the size of its fire and in a battle a dot per round won (three win the battle). A mole
+  that is down turns grey.
+- **Battle**: before every round a screen with the round, the arena and the score of every mole.
 - **Online**: first a three-second screen that tells every player which mole they are.
 
 ## Technique
@@ -90,11 +96,12 @@ devices in the settings.
   |---|---|
   | `$0801-$3fff` | code, tables, texts, the instructions screen, levels, the lift scene map |
   | `$4000` | screen (VIC bank 1) |
+  | `$4400`, `$4600` | border HUD sprites: the moles (bottom), the top in solo and co-op |
   | `$4800` | character set: font 0-63, tiles 64-159, lift scene 160-255 |
-  | `$5000`, `$5800` | sprites, lift scene sprites |
+  | `$5000`, `$5580`, `$5800` | sprites, the battle's top border sprites, lift scene sprites |
   | `$5c00`, `$6000` | title picture: screen, bitmap |
   | `$8000-$85ff` | field, variables, moles, dynamite (cleared at the start) |
-  | `$8600` | music variables |
+  | `$8600`, `$8640` | music variables, border HUD variables (`HUDV`) |
   | `$8700`, `$8780` | the level's objects, `net_end`'s tail |
   | `$8800` | title picture: color RAM |
   | `$8c00` | `net.s` three times (Ultimate, RR-Net, WiC64); the lobby's handoff block says which one goes to `$b000` |
@@ -111,7 +118,14 @@ devices in the settings.
   (`src/netgame.inc`). The ticks never stop during a session: in a frame without `get_inputs` (the
   lift scene, text screens, pauses) `waitframe` runs it, so every C64 keeps reading the network
   (VICE's WiC64 loses what a C64 does not read within 30 frames) and Q works everywhere.
-- Music: an own adventure march in D major (`tools/music.py`), played by `src/music.asm` on a raster
-  interrupt (line `$30`), so the tempo never stumbles. Voice 1: bass with drums in between, voice 2:
+- Border HUD (`src/hud.asm`, sprites from `tools/border_hud.py`): the field lies in screen rows
+  0-23 with fine scroll 7 (lines 55-246). Four raster interrupts a frame: line 48 gives the game its
+  sprites back and plays the music; line 234 (the field's sprites end by line 232: rows 0 and 11 of
+  every level are granite) moves the sprites into the bottom border; line 248 switches to 24 rows, so
+  the VIC never closes the border; line 290 switches back to 25 rows and moves the sprites into the
+  top border. The HUD only reads the game's variables, outside the checksum: it plays no part in the
+  lockstep. `hud_update` redraws one mole and one digit a frame.
+- Music: an own adventure march in D major (`tools/music.py`), played by `src/music.asm` on the
+  raster interrupt at line 48, so the tempo never stumbles. Voice 1: bass with drums in between, voice 2:
   melody, voice 3: arpeggio chords and the sound effects.
 - Texts: `src/texts.asm`, English or Dutch (build option `LANG_NL`).

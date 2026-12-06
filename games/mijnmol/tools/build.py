@@ -8,7 +8,8 @@ Build script for Mijnmol: the data, the network code, the game, the lobby and th
     python tools/build.py run [--lang en|nl]        build and start the game in VICE (no network)
 
 The game is written for Kick Assembler (src/mijnmol.asm); tools/make_data.py (font, tiles, sprites,
-levels), tools/title_picture.py, tools/lift_scene.py and tools/music.py make its data. The network
+levels), tools/border_hud.py (the sprites in the border), tools/title_picture.py, tools/lift_scene.py and
+tools/music.py make its data. The network
 code is the framework's net.s, assembled once per network type (Ultimate, RR-Net, WiC64) for $B000
 with the jump table src/jump.s in front; all three are in the game file, which copies the one the
 lobby's handoff block names to $B000.
@@ -78,6 +79,10 @@ def data(lang: str) -> None:
     if stale([os.path.join(out, "gen_const.asm")], inputs):
         os.makedirs(out, exist_ok=True)
         run([sys.executable, os.path.join(TOOLS, "make_data.py"), "--lang", lang, "--out", out], quiet=True)
+    hud = os.path.join(TOOLS, "border_hud.py")
+    if stale([os.path.join(out, "gen_hud.asm")], [hud, os.path.join(SRC, "texts.asm")]):
+        os.makedirs(out, exist_ok=True)
+        run([sys.executable, hud, "--lang", lang, "--out", out], quiet=True)
 
 
 def net(variant: str = "net", defines: list[str] | None = None) -> str:

@@ -5,7 +5,8 @@
 **Mijnmol** ("mine mole") is an original maze arcade game for the C64, written for this repository:
 Moos the mole blasts his way through a mine with dynamite, past beetles, slimers and bats, and down
 the ladder to the next level. Alone, together with up to three friends through the mine, or up to
-eight moles against each other in an arena. English and Dutch.
+eight moles against each other in an arena. English and Dutch. The mine fills the whole screen: the
+score, the lives and every mole's dynamite and fire are shown in the opened border (PAL).
 
 <p align="center">
   <img src="docs/images/title.png" width="32%" alt="The title picture">
@@ -68,6 +69,7 @@ The tools make everything from text and code:
 | `tools/title_picture.py` | the title picture (a multicolor bitmap) |
 | `tools/lift_scene.py` | the lift scene: the shaft's characters and map, the cage and the moles |
 | `tools/music.py` | the music (`src/music.asm` plays it) |
+| `tools/border_hud.py` | the border HUD's sprites (the words, the moles' names) and the digits, bomb, flame and dots the game draws into them; `--preview` writes a PNG |
 | `tools/build.py` | the network code (the framework's `net.s` per driver), the game image, packing, the lobby, the disks |
 
 ## How the online version works

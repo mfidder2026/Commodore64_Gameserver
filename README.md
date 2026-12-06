@@ -204,7 +204,8 @@ this repository. Moos the mole blasts his way through the mine with dynamite, pa
 slimers and bats; before every level a lift takes the moles down the shaft. Alone, with up to
 four moles together through the mine (joysticks 3 and 4 on a 4-player adapter), or online at
 a table: co-op for 2-4 moles, or a battle of up to eight C64s, the last mole standing wins the
-round. The framework's `net.s` with eight players; one game file holds all three drivers.
+round. The mine fills the screen: scores, lives and every mole's dynamite are shown in the
+opened border. The framework's `net.s` with eight players; one game file holds all three drivers.
 English (`mijnmol.d64`) and Dutch (`mijnmol-nl.d64`).
 → [Mijnmol README](games/mijnmol/README.md)
 

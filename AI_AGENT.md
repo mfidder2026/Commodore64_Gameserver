@@ -200,6 +200,12 @@ Wor) and the game still meets the standard above.
   decides must depend only on the inputs, the seed and the frame count (lockstep, 2 frames a tick).
   Online, `waitframe` runs `get_inputs` itself in a frame that has none (pauses, the lift scene): the
   ticks never stop during a session, and every C64 must call `waitframe` equally often.
+- Border HUD (`src/hud.asm`, `tools/border_hud.py`): the mine lies in screen rows 0-23 with fine scroll 7
+  (`$D011 = $1F`); a chain of four raster IRQs (48, 234, 248, 290) opens the top and bottom border and puts
+  the sprites there. Rows 0 and 11 of every level and arena must stay granite (`make_data.py` checks it): a
+  sprite there would not be done before the IRQ at line 234. Its variables (`HUDV`, `$8640-$86BF`) lie
+  outside the checksum, and it only reads game state. `sprites_write` fills a shadow that the IRQ at line 48
+  writes to the VIC. PAL only: on NTSC (no line 290) the HUD stays off.
 - The 4-player adapter (user port) is only read in local games: online a WiC64 may sit there.
 - `python tools/smoketest.py` (every mode in VICE); `python ../../framework/tools/nettest.py . 300
   --players N [--option 1] [--wic64]` (N up to 8; option 0 co-op, 1 battle).

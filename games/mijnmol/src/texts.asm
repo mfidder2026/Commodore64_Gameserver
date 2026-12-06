@@ -7,7 +7,7 @@
         .return floor((40 - s.size()) / 2)
 }
 
-// the moles: names (also in the lobby, lobby/game.h) and two-letter abbreviations for the HUD
+// the moles: names (also in the lobby, lobby/game.h, and in the border HUD, tools/border_hud.py)
 .const NAME0 = "MOOS"
 .const NAME1 = "MIES"
 .const NAME2 = "BRAM"
@@ -20,7 +20,6 @@
 #if LANG_NL
 .const TX_LEVEL      = "LAAG"
 .const TX_LIVES      = "LEVENS"
-.const TX_FIRE       = "VUUR"
 .const TX_TOP        = "TOPSCORE"
 .const TX_CONGRATS   = "GEFELICITEERD!"
 .const TX_WIN1       = "ALLE MIJNLAGEN ZIJN"
@@ -41,13 +40,9 @@
 .const TX_CTRL2      = "MIES: JOYSTICK 1, CURSOR + RETURN"
 .const TX_CTRL3      = "BRAM EN SAAR: JOYSTICK 3 EN 4 OP"
 .const TX_CTRL4      = "EEN 4-SPELER-ADAPTER IN DE USERPORT"
-// HUD row 0 (solo and co-op): where the words and the numbers go
-.const HUD_LEVEL_NUM = 5        // "LAAG 1"
-.const HUD_LIVES     = 7        // "LEVENS 3"
 #else
 .const TX_LEVEL      = "LEVEL"
 .const TX_LIVES      = "LIVES"
-.const TX_FIRE       = "FIRE"
 .const TX_TOP        = "TOP SCORE"
 .const TX_CONGRATS   = "WELL DONE!"
 .const TX_WIN1       = "EVERY LEVEL OF THE MINE"
@@ -68,11 +63,8 @@
 .const TX_CTRL2      = "MIES: JOYSTICK 1, CURSOR + RETURN"
 .const TX_CTRL3      = "BRAM AND SAAR: JOYSTICKS 3 AND 4"
 .const TX_CTRL4      = "ON A 4-PLAYER ADAPTER, USER PORT"
-.const HUD_LEVEL_NUM = 6        // "LEVEL 1"
-.const HUD_LIVES     = 8        // "LIVES 3"
 #endif
 .const TX_SCORE      = "SCORE"
-.const TX_DYN        = "DYN"
 .const TX_GAMEOVER   = "GAME OVER"
 .const TX_ONLINE     = "MIJNMOL ONLINE"
 
@@ -80,5 +72,3 @@
 .const WINNER_COL = floor((40 - TX_WINS_GAME.size() - 4) / 2) // "MOOS WINS THE BATTLE!"
 .const TOP_COL = floor((40 - TX_TOP.size() - 7) / 2)           // "TOP SCORE 001234"
 
-.errorif TX_LEVEL.size() + 1 > HUD_LEVEL_NUM, "HUD: the level word is too long"
-.errorif HUD_LIVES + TX_LIVES.size() + 1 > 14, "HUD: the lives word is too long"

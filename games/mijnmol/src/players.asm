@@ -374,7 +374,7 @@ battle_round_end:
         jsr sfx
         jmp !msg+
 !draw:  Print(centre(TX_DRAW), 12, t_draw, 7)
-!msg:   jsr battle_hud_update
+!msg:   jsr hud_refresh            // the winner's new dot
         lda #150
         jsr wait_frames
         ldx NPL
@@ -411,65 +411,6 @@ battle_over:                    // X = the winner
         lda #250
         jsr wait_frames
         jmp game_end
-
-// HUD row 0: ROUND nn  TIME nn  then per mole its initial and its wins (from column 17, 3 apart)
-battle_hud_static:
-        Print(0, 0, t_round, 3)
-        Print(9, 0, t_time, 3)
-        lda #1
-        sta COLRAM+6
-        sta COLRAM+7
-        sta COLRAM+14
-        sta COLRAM+15
-        ldx NPL
-        dex
-!:      ldy BHUDCOL,x
-        lda PCOLTXT,x
-        sta COLRAM,y
-        sta COLRAM+1,y
-        txa
-        asl
-        stx PLOOP
-        tax
-        lda ABBR,x              // the first letter of the name
-        sta SCREEN,y
-        ldx PLOOP
-        dex
-        bpl !-
-        rts
-
-battle_hud_update:
-        lda ROUND
-        lsr
-        lsr
-        lsr
-        lsr
-        ora #48
-        sta SCREEN+6
-        lda ROUND
-        and #$0f
-        ora #48
-        sta SCREEN+7
-        lda RTIME
-        lsr
-        lsr
-        lsr
-        lsr
-        ora #48
-        sta SCREEN+14
-        lda RTIME
-        and #$0f
-        ora #48
-        sta SCREEN+15
-        ldx NPL
-        dex
-!:      ldy BHUDCOL,x
-        lda P_WINS,x
-        ora #48
-        sta SCREEN+1,y
-        dex
-        bpl !-
-        rts
 
 // ---- online -----------------------------------------------------------------------
 // The lobby has set up the connection and loaded the game; the handoff block is in net_hb.
@@ -550,15 +491,11 @@ net_hello:                      // who is who: 3 seconds, in lockstep
         jmp newgame
 
 // ---- tables -------------------------------------------------------------------------
-BHUDCOL:  .fill NPMAX, 17 + 3*i                  // battle HUD: column of each mole
-CHUDCOL:  .fill 4, 29 + 3*i                      // co-op HUD
 MODETXLO: .byte <t_mode_solo, <t_mode_coop, <t_mode_fight
 MODETXHI: .byte >t_mode_solo, >t_mode_coop, >t_mode_fight
 MODETXCOL:.byte centre(TX_MODE_SOLO), centre(TX_MODE_COOP), centre(TX_MODE_FIGHT)
 
 t_round:      .text TX_ROUND
-              .byte $ff
-t_time:       .text TX_TIME
               .byte $ff
 t_wins_round: .text TX_WINS_ROUND
               .byte $ff

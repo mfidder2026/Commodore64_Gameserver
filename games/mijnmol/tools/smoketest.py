@@ -79,6 +79,10 @@ def run(scenario: str, prg: str, lab: dict[str, int]) -> list[str]:
             errors.append("the frame counter did not move")
         if not any(moved):
             errors.append("no mole moved")
+        # the border HUD (VICE is PAL): on, with a lower border sprite for every mole
+        border, hudok, baron = ram[lab["BORDER"]], ram[lab["HUDOK"]], ram[lab["BARON"]]
+        if (border, hudok, baron) != (1, 1, (1 << npl) - 1):
+            errors.append(f"border HUD: BORDER {border}, HUDOK {hudok}, BARON {baron:08b}")
         shot = os.path.join(build.BUILD, f"smoke_{scenario}.png").replace("\\", "/")
         vicemon.monitor(PORT, f'screenshot "{shot}" 2')
     except (TimeoutError, RuntimeError, OSError) as e:
