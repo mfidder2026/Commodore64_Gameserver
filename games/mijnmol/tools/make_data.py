@@ -3,11 +3,11 @@
 
     python3 tools/make_data.py [--lang en|nl] [--out DIR] [--preview]
 
-Writes tiles.bin, tile_colors.bin, sprites.bin, font.bin, levels.bin, levels_obj.bin, arenas.bin,
-arenas_obj.bin, title.bin and gen_const.asm to build/gen (or DIR). --lang picks the language of the in-game
-texts: the title screen and the level and arena names (default en). --preview also draws PNGs into
-build/preview: the tiles, sprites, moles in all player colors, the font, a mock game screen, the levels and the
-title screen.
+Writes tiles.bin, tile_colors.bin, sprites.bin, font.bin, levels.bin, levels_obj.bin, codes.bin, arenas.bin,
+arenas_obj.bin, title.bin and gen_const.asm to build/gen (or DIR), and the level codes as text in codes.txt.
+--lang picks the language of the in-game texts: the title screen and the level and arena names (default en).
+--preview also draws PNGs into build/preview: the tiles, sprites, moles in all player colors, the font, a mock
+game screen, the levels and the title screen.
 
 levels_obj.bin and arenas_obj.bin hold one OBJ_SIZE (64) byte record per level or arena:
     0       number of enemies (0-7; arenas: 0)
@@ -16,9 +16,11 @@ levels_obj.bin and arenas_obj.bin hold one OBJ_SIZE (64) byte record per level o
     32-47   start x, y of players 0-7
     48-63   0
 
+codes.bin holds the level codes: CODE_LEN screen codes per level (see level_codes).
+
 Everything is original work (see tools/gfx.py, levels.txt and arenas.txt); nothing is read from another game.
 """
-import argparse, os, sys
+import argparse, hashlib, os, sys
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +58,13 @@ SCREEN_W, SCREEN_H = 40, 25
 NAME_LEN = 16
 LABEL_WIDTH = 16                   # icon labels: columns 4-19 (column 20 stays free) or 24-39
 TOP_SCORE_ROW = 23                 # the game prints the top score here on the title screen
+
+# Level codes: after a level the game shows the code of the next one; typed on the title screen (C), it starts
+# there. A code is consonant, vowel, consonant, vowel, consonant (easy to read out and to copy), made from the
+# level's map, so it is the same in every language and changes when the level does.
+CODE_LEN = 5
+CODE_CONSONANTS = "BDFGHKLMNPRSTVZ"
+CODE_VOWELS = "AEIOU"
 
 
 def rows_of(text, width, height, name):
@@ -353,6 +362,26 @@ def build_arena(nr, name, rows):
 
 
 # ------------------------------------------------------------------ text
+def level_codes(levels):
+    """One code per level (see CODE_LEN): different for every level, and none like another but for one letter."""
+    codes = []
+    for nr, (_, rows) in enumerate(levels):
+        level = "\n".join(rows)
+        salt = 0
+        while True:
+            n = int.from_bytes(hashlib.sha256(f"mijnmol {nr} {salt}\n{level}".encode()).digest(), "big")
+            code = ""
+            for i in range(CODE_LEN):
+                letters = CODE_VOWELS if i % 2 else CODE_CONSONANTS
+                code += letters[n % len(letters)]
+                n //= len(letters)
+            if all(sum(a != b for a, b in zip(code, other)) >= 2 for other in codes):
+                break
+            salt += 1
+        codes.append(code)
+    return codes
+
+
 def screen_code(ch, where="text"):
     if "@" <= ch <= "_":               # @ A-Z [ \ ] ^ _ (the last three: pound, arrow up, arrow left)
         return ord(ch) - 64
@@ -410,7 +439,7 @@ TITLE_TEXT = {
         "mies_keys":  "MIES: CURSOR KEYS + RETURN, JOYSTICK 1",
         "more_keys":  "BRAM + SAAR: JOYSTICK 3 + 4 (ADAPTER)",
         "modes":      "1 SOLO  2 CO-OP  3 BATTLE  M MUSIC",
-        "start":      "PRESS 1, 2 OR 3 TO START",
+        "start":      "PRESS 1, 2 OR 3 TO START   C CODE",
     },
     "nl": {
         "subtitle":   "MOOS DE MOL IN DE DIEPE MIJN",
@@ -427,7 +456,7 @@ TITLE_TEXT = {
         "mies_keys":  "MIES: CURSOR + RETURN, JOYSTICK 1",
         "more_keys":  "BRAM + SAAR: JOYSTICK 3 + 4 (ADAPTER)",
         "modes":      "1 ALLEEN  2 SAMEN  3 GEVECHT  M MUZIEK",
-        "start":      "DRUK OP 1, 2 OF 3 OM TE BEGINNEN",
+        "start":      "DRUK 1, 2 OF 3 OM TE BEGINNEN  C CODE",
     },
 }
 
@@ -706,6 +735,10 @@ def main():
     built = [build_level(i, names[args.lang], r) for i, (names, r) in enumerate(levels)]
     write("levels.bin", sum((b[0] for b in built), []))
     write("levels_obj.bin", sum((b[1] for b in built), []))
+    codes = level_codes(levels)
+    write("codes.bin", [screen_code(ch, "level code") for code in codes for ch in code])
+    with open(os.path.join(out, "codes.txt"), "w") as f:
+        f.write("".join(f"level {i + 1}: {code}\n" for i, code in enumerate(codes) if i))
 
     arenas = read_levels("arenas.txt")
     arenas_built = [build_arena(i, names[args.lang], r) for i, (names, r) in enumerate(arenas)]
@@ -719,6 +752,7 @@ def main():
     with open(os.path.join(out, "gen_const.asm"), "w") as f:
         f.write("// made by tools/make_data.py: do not edit\n")
         f.write(f".const NUM_LEVELS = {len(built)}\n")
+        f.write(f".const CODE_LEN = {CODE_LEN}\n")
         f.write(f".const NUM_ARENAS = {len(arenas_built)}\n")
         f.write(f".const NUM_TILES = {len(gfx.TILE_ORDER)}\n")
         f.write(f".const NUM_SPRITES = {len(gfx.SPRITE_ORDER)}\n")

@@ -28,7 +28,8 @@ English version, `mijnmol-nl.d64` the Dutch one; they play together online.
   **2** co-op, **3** battle; co-op and battle then ask for **2**, **3** or **4** moles.
   Moos plays with joystick 2 or W A S D + SPACE, Mies with joystick 1 or the cursor keys + RETURN,
   Bram and Saar with joysticks 3 and 4 on a 4-player adapter in the user port (Protovision/CGA).
-  **M** switches the music.
+  **M** switches the music. After every level a code of five letters: **C** on the title screen and
+  that code start the next game at that level.
 - **Online:** a host opens a table and chooses the game, **Co-op (2-4)** or **Battle (2-8)**;
   the others sit down, the host starts. Seat 1 plays Moos, seat 2 Mies, and so on up to Lot.
   Co-op with more than four moles plays a battle; alone at the table the host plays solo.
@@ -65,7 +66,7 @@ The tools make everything from text and code:
 
 | Tool | Makes |
 |---|---|
-| `tools/gfx.py`, `tools/make_data.py` | the font, the tiles and sprites (as text art), the levels (`levels.txt`), the arenas (`arenas.txt`) and the instructions screen, per language; `--preview` writes PNGs to `build/preview` |
+| `tools/gfx.py`, `tools/make_data.py` | the font, the tiles and sprites (as text art), the levels (`levels.txt`) and their codes, the arenas (`arenas.txt`) and the instructions screen, per language; `--preview` writes PNGs to `build/preview` |
 | `tools/title_picture.py` | the title picture (a multicolor bitmap) |
 | `tools/lift_scene.py` | the lift scene: the shaft's characters and map, the cage and the moles |
 | `tools/music.py` | the music (`src/music.asm` plays it) |

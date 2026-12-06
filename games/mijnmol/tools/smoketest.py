@@ -5,13 +5,15 @@ and checks that the game really runs.
 
     python tools/smoketest.py [--no-build] [--lang en|nl] [scenario ...]
 
-Scenarios: solo, coop2, coop4, battle4, battle8 (default: all). Each one starts its own VICE (real
+Scenarios: solo, coop2, coop4, battle4, battle8, codes (default: all). Each one starts its own VICE (real
 speed, minimized), waits for the title screen, writes the mode and the number of moles to the test bytes
 ($8504, $8505: see src/mijnmol.asm), and stops at the game loop: the mode, the number of moles and
 the moles' start cells must be right. Then the moles walk and drop dynamite (test keys, $8500-$8503)
 for a while; at the game loop again the frame counter must have moved and the moles too.
 Screenshots go to build/smoke_<scenario>.png. battle8 plays eight moles on one C64 (only the test
 tool can do that locally; moles 5-8 stand still).
+codes types level codes (src/codes.asm): a wrong one, then the code of level 3, which must start a solo game
+at level 3; after that level the code screen must show the code of level 4 and wait for fire.
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ sys.path.insert(0, os.path.join(build.ROOT, "..", "..", "framework", "tools"))
 import vicemon  # noqa: E402
 
 SCENARIOS = {"solo": (1, 1), "coop2": (2, 2), "coop4": (2, 4), "battle4": (3, 4), "battle8": (3, 8)}
+ALL = list(SCENARIOS) + ["codes"]
 PORT = 6610
 # test keys per phase: bits 0 up, 1 down, 2 left, 3 right, 4 fire
 PHASES = [[0x08, 0x04, 0x08, 0x04], [0x18, 0x14, 0x18, 0x14], [0x02, 0x01, 0x02, 0x01], [0x00, 0x00, 0x00, 0x00]]
@@ -92,9 +95,92 @@ def run(scenario: str, prg: str, lab: dict[str, int]) -> list[str]:
     return errors
 
 
+def run_codes(prg: str, lab: dict[str, int], lang: str) -> list[str]:
+    """Level codes. The keys come in through the monitor: CIA 1 port B becomes an output ($DC03 = $FF) and
+    row 5 is written low to $DC01, so every column reads row 5 as pressed. getkey takes the first key of that
+    row in KEYTAB; column 0 there is F3 (not used), so KEYTAB's byte for column 1 (S) says which key it is.
+    Row 5 is no joystick row: the game never masks it. The test jumps to code_title (as if C was pressed):
+    C lies in row 4, the joystick's fire row."""
+    errors = []
+    codes = {}
+    with open(os.path.join(build.BUILD, "gen", lang, "codes.txt")) as f:
+        for line in f:
+            nr, code = line.split(":")
+            codes[int(nr.split()[1])] = code.strip()
+    ram_path = os.path.join(build.BUILD, "smoke_codes.bin")
+    vars_ = lab["VARS"]
+    slot = lab["KEYTAB"] + 1 * 8 + 5
+
+    def key(screen_code: int) -> None:
+        vicemon.monitor(PORT, f"> {slot:04x} {screen_code:02x}", "bank cpu", "> dc01 df", wait=0.3)
+        time.sleep(0.25)
+        vicemon.monitor(PORT, "bank cpu", "> dc01 ff", wait=0.3)
+        time.sleep(0.25)
+
+    def saved(first: int, last: int) -> bytes:
+        """RAM first-last, as it is now."""
+        path = os.path.join(build.BUILD, "smoke_codes_peek.bin")
+        if os.path.exists(path):
+            os.remove(path)
+        vicemon.monitor(PORT, f'bsave "{path.replace(os.sep, "/")}" 0 {first:04x} {last:04x}', wait=0.5)
+        for _ in range(30):
+            if os.path.exists(path) and os.path.getsize(path) > last - first:
+                break
+            time.sleep(0.1)
+        with open(path, "rb") as f:
+            return f.read()
+
+    def typed(text: str) -> None:
+        for ch in text:
+            key(ord(ch) - 64)
+
+    v = vicemon.start(prg, PORT, extra=["-autostartprgmode", "1"])
+    try:
+        time.sleep(4)                       # as in run(): VICE starts, the game unpacks
+        vicemon.stop_at(PORT, lab["title_wait"], ram_path, timeout=60)
+        vicemon.monitor(PORT, "del", "bank cpu", "> dc03 ff", "> dc01 ff", f"g {lab['code_title']:04x}")
+        time.sleep(1)
+        typed("QQQQQ")                      # no code has a Q
+        time.sleep(3)                       # the message, then the letters are cleared
+        got = saved(vars_, vars_ + 255)
+        if (got[lab["CODEN"] - vars_], got[lab["STARTLV"] - vars_]) != (0, 0):
+            errors.append("a wrong code was not cleared")
+        typed(codes[3])
+        time.sleep(0.5)
+        key(49)                             # 1: solo
+        vicemon.monitor(PORT, "bank cpu", "> dc03 00", f"> {slot:04x} 13")   # the keyboard as it was (S)
+        _, ram = vicemon.stop_at(PORT, lab["game"], ram_path, timeout=60)
+        vicemon.monitor(PORT, "del")
+        got = (ram[vars_ + 12], ram[vars_ + 38], ram[lab["STARTLV"]])
+        if got != (2, 0, 0):
+            errors.append(f"code {codes[3]}: level/mode/STARTLV {got}, expected (2, 0, 0)")
+        vicemon.monitor(PORT, f"> {vars_ + 22:04x} 01")    # LEVELDONE: the level is done
+        vicemon.stop_at(PORT, lab["code_screen"], ram_path, timeout=30)
+        vicemon.monitor(PORT, "del")
+        time.sleep(1.5)
+        scr = saved(0x4000, 0x43e7)
+        shown = "".join(chr(c + 64) for c in scr[10 * 40 + 15:10 * 40 + 25:2])
+        if shown != codes[4]:
+            errors.append(f"the code screen shows {shown!r}, expected {codes[4]!r}")
+        shot = os.path.join(build.BUILD, "smoke_codes.png").replace("\\", "/")
+        vicemon.monitor(PORT, f'screenshot "{shot}" 2')
+        vicemon.monitor(PORT, f"> {lab['TESTKEYS']:04x} 10")    # fire: on to level 4
+        time.sleep(0.5)
+        vicemon.monitor(PORT, f"> {lab['TESTKEYS']:04x} 00")
+        _, ram = vicemon.stop_at(PORT, lab["game"], ram_path, timeout=60)
+        vicemon.monitor(PORT, "del")
+        if ram[vars_ + 12] != 3:
+            errors.append(f"after the code screen: level {ram[vars_ + 12] + 1}, expected 4")
+    except (TimeoutError, RuntimeError, OSError, KeyError) as e:
+        errors.append(str(e))
+    finally:
+        v.kill()
+    return errors
+
+
 def main() -> None:
     lang = sys.argv[sys.argv.index("--lang") + 1] if "--lang" in sys.argv else "en"
-    chosen = [a for a in sys.argv[1:] if a in SCENARIOS] or list(SCENARIOS)
+    chosen = [a for a in sys.argv[1:] if a in ALL] or ALL
     name = "mijnmol" if lang == "en" else f"mijnmol-{lang}"
     if "--no-build" not in sys.argv:
         build.net()
@@ -103,7 +189,7 @@ def main() -> None:
     lab = labels(name)
     failed = False
     for scenario in chosen:
-        errors = run(scenario, prg, lab)
+        errors = run_codes(prg, lab, lang) if scenario == "codes" else run(scenario, prg, lab)
         print(f"{scenario:8} {'ok' if not errors else 'FAIL: ' + '; '.join(errors)}", flush=True)
         failed |= bool(errors)
     print("FAIL" if failed else "PASS: every mode runs")

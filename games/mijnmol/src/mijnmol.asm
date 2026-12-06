@@ -182,6 +182,9 @@
 .label SIDX     = VARS+58       // sprites_prepare: sprite of the beast
 .label PBEST    = VARS+59       // toward_player: the nearest mole
 .label NETSTEP  = VARS+60       // online: 1 = get_inputs ran since the last waitframe
+.label STARTLV  = VARS+61       // the level the next game starts at (a level code, codes.asm), 0 = level 1
+.label KEYPREV  = VARS+62       // getkey: the key that was down the last time
+.label CODEN    = VARS+63       // code entry: letters typed
 
 .label BCELL    = BOMBS         // dynamite: cell, fuse, range, owner (mole 0-7)
 .label BTIME    = BOMBS+NBOMB
@@ -202,6 +205,7 @@
 .label SPRC     = VARS+$c0
 .label SPRON    = VARS+$c8
 .label LBASEX   = VARS+$d0      // lift scene: x of each sprite before the sway (8 bytes)
+.label CODEBUF  = VARS+$d8      // code entry: the letters (CODE_LEN bytes)
 
 .label BORDER   = HUDV+0        // 1 = the border HUD is on (the raster IRQs, hud.asm)
 .label IRQST    = HUDV+1        // the next raster IRQ: 0 IRQ_TOP, 1 IRQ_BAR, 2 IRQ_OPEN, 3 IRQ_UPPER
@@ -867,7 +871,7 @@ title:
         jmp !seq-
 !go:    jmp choose_players
 
-title_wait:                     // A = frames; C=1 if a choice was made (MODE: 0 solo, 1 co-op, 2 battle)
+title_wait:                     // A = frames; C=1 if a choice was made (MODE: 0 solo, 1 co-op, 2 battle); C: codes.asm
         sta WAITN
 !loop:  jsr waitframe
         jsr sound_tick
@@ -891,6 +895,13 @@ title_wait:                     // A = frames; C=1 if a choice was made (MODE: 0
         lda #0
         sta TESTMODE
         jmp !pick+
+!:      lda #%11111011          // column 2: C (row 4) = a level code (codes.asm)
+        jsr scan
+        and #%00010000
+        beq !+
+        pla                     // leaves title_wait and the title
+        pla
+        jmp code_title
 !:      lda #%01111111          // column 7: 1 (row 0), 2 (row 3)
         jsr scan
         sta TMP
@@ -981,10 +992,13 @@ newgame:
         lda #1
 !:      sta RND
         lda #0
-        sta LEVEL
         sta SCORE
         sta SCORE+1
         sta SCORE+2
+        lda STARTLV             // level 1, or the level of a code (codes.asm): for this game only
+        sta LEVEL
+        lda #0
+        sta STARTLV
         ldx #NPMAX-1            // moles 0..NPL-1 play
 !loop:  lda #0
         sta P_SPEED,x
@@ -1394,7 +1408,8 @@ level_done:
         cmp #NUM_LEVELS
         bne !+
         jmp win
-!:      jmp level_intro
+!:      jsr code_screen         // the code of the next level (codes.asm)
+        jmp level_intro
 
 player_dead:
         dec LIVES
@@ -2792,6 +2807,7 @@ net_src_end:
 arenas:     .import binary "arenas.bin"        // one page per arena, like the levels
 arenas_obj: .import binary "arenas_obj.bin"
 #import "players.asm"
+#import "codes.asm"
 extra_end:
 .errorif extra_end > NETCODE, "the multi-player code runs into the network code ($b000)"
 

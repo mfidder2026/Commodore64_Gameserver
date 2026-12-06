@@ -6,7 +6,7 @@ the same lobby (see the lobby standard in [AI_AGENT.md](../../../AI_AGENT.md)):
 
 1. It finds the network hardware: **C64 Ultimate** (Command Interface, UDP),
    **WiC64** (TCP) or **RR-Net** (raw Ethernet, VICE).
-2. It shows a menu: **L** local game (`LOCAL_GAME_TEXT`), **H** head-to-head (games with `DIRECT_DELAY`),
+2. It shows a menu: **L** local game (`LOCAL_GAME_TEXT`; it says "Loading the game..." while it loads), **H** head-to-head (games with `DIRECT_DELAY`),
    **RETURN** online via a game server, **N** change the name, **S** change the server (Ultimate, WiC64).
    The name and the server's IP (any server) are asked when first needed and saved on the disk.
    Once a server is set (RR-Net: once there is a name), later starts connect to the lobby at once.

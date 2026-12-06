@@ -64,7 +64,7 @@ The moles use the sprites: mole i is sprite i, so the beasts get the sprites the
 
 Solo: everything controls Moos (both joysticks, W A S D, cursor keys, SPACE, RETURN).
 Title screen: **1** (or fire / SPACE) solo, **2** co-op, **3** battle; then **2**, **3** or **4**
-moles. **M**: music on/off. Online every control of a C64 moves its own mole; **Q** quits for
+moles. **M**: music on/off. **C**: a level code (see Level codes). Online every control of a C64 moves its own mole; **Q** quits for
 everyone. In VICE on a Mac the arrow keys work directly: VICE adds SHIFT for up and left.
 
 The 4-player adapter: `$DD03 = $80` makes PB7 an output that selects the joystick: PB7 = 1 reads
@@ -72,6 +72,16 @@ joystick 3 (directions PB0-PB3, fire PB4), PB7 = 0 joystick 4 (directions PB0-PB
 game only reads it in local games of 3-4 moles, never online (a WiC64 uses the user port too). In
 VICE: `-userportdevice 3` (the CGA user port joystick adapter), with joystick ports 3 and 4 set to
 devices in the settings.
+
+## Level codes
+Every level from the second on has a code of five letters (consonant, vowel, consonant, vowel,
+consonant), shown after the level before it. **C** on the title screen asks for one: letters, DEL
+erases, RUN STOP goes back; an unknown code is cleared again. With a known code the game shows the
+level and its name and starts there with **1** (solo) or **2** (co-op), for that one game; the score
+starts at 0 and the lives as usual. `tools/make_data.py` makes the codes from each level's map (so
+they are the same in English and Dutch and change when a level does, and no two differ in only one
+letter) and lists them in `build/gen/<lang>/codes.txt`; `src/codes.asm` shows and checks them and
+reads the keyboard matrix itself.
 
 ## Screens
 - **Title**: a multicolor bitmap of Moos in the mine, alternating with the instructions.
@@ -85,6 +95,8 @@ devices in the settings.
   sprite per mole in its own color with its name, a bomb with the number of sticks it may lay, a
   flame with the size of its fire and in a battle a dot per round won (three win the battle). A mole
   that is down turns grey.
+- **Level code**: after every level but the last, a screen with the code of the next level; locally it
+  waits for fire (time to write it down), online it stays four seconds.
 - **Battle**: before every round a screen with the round, the arena and the score of every mole.
 - **Online**: first a three-second screen that tells every player which mole they are.
 
@@ -105,7 +117,7 @@ devices in the settings.
   | `$8700`, `$8780` | the level's objects, `net_end`'s tail |
   | `$8800` | title picture: color RAM |
   | `$8c00` | `net.s` three times (Ultimate, RR-Net, WiC64); the lobby's handoff block says which one goes to `$b000` |
-  | `$a000` | arenas and the multi-player code (`src/players.asm`) |
+  | `$a000` | arenas, the multi-player code (`src/players.asm`) and the level codes (`src/codes.asm`) |
   | `$b000` | the network code |
   | `$c000` | music |
 - Multicolor character mode; per tile character a color of its own (0-7), shared colors from

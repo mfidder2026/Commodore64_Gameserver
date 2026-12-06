@@ -206,6 +206,10 @@ Wor) and the game still meets the standard above.
   sprite there would not be done before the IRQ at line 234. Its variables (`HUDV`, `$8640-$86BF`) lie
   outside the checksum, and it only reads game state. `sprites_write` fills a shadow that the IRQ at line 48
   writes to the VIC. PAL only: on NTSC (no line 290) the HUD stays off.
+- Level codes (`src/codes.asm`): `make_data.py` makes one per level from its map (`codes.bin`; the list in
+  `build/gen/<lang>/codes.txt`), so changing a level changes its code. Code entry is local only (title
+  screen, key C) and reads the keyboard matrix itself; `STARTLV` lies outside the checksum. Online the
+  code screen after a level waits a fixed 200 frames, never for a key.
 - The 4-player adapter (user port) is only read in local games: online a WiC64 may sit there.
 - `python tools/smoketest.py` (every mode in VICE); `python ../../framework/tools/nettest.py . 300
   --players N [--option 1] [--wic64]` (N up to 8; option 0 co-op, 1 battle).
@@ -222,7 +226,10 @@ Wor) and the game still meets the standard above.
 
 - **Python tools** import `c64env` for VICE/cc65. Never hard-code paths to a user's machine.
 - **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`.
-  Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`.
+  Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`. A game that scans the
+  keyboard matrix itself (Mijnmol's level codes): make CIA 1 port B an output through the monitor (`bank cpu`,
+  `> dc03 ff`) and write a row low to `$DC01`; every column then reads that row as pressed. Rows 0-4 are also
+  joystick 1, which a game may mask. `vicemon.stop_at` leaves the monitor in `bank ram`: I/O needs `bank cpu`.
   A remote monitor command stops that C64 until it answers: in a network test keep them short
   (`vicemon.monitor(..., wait=0.3)`), or every other C64 waits too.
 - **VICE's WiC64 loses data a C64 does not read for 30 frames** (VICE 3.10: after a TCP read it keeps
