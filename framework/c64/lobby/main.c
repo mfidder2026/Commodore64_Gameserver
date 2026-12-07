@@ -557,6 +557,8 @@ static unsigned char measure_pal(void)
 #define PAL_OK 1
 #endif
 
+#define NO_NETWORK_TEXT "Network: none found\r\n(Ultimate: enable the Command Interface)\r\n"
+
 int main(void)
 {
     unsigned char key, came_back = 0, reason = 0, autostart = 1;
@@ -594,8 +596,7 @@ int main(void)
         case DRV_UCI: cprintf("Network: Ultimate, IP %s\r\n", net_info()); break;
         case DRV_RR:  cputs("Network: RR-Net (VICE)\r\n"); break;
         case DRV_WIC: cprintf("Network: WiC64, IP %s\r\n", net_info()); break;
-        default:      cputs("Network: none found\r\n"
-                              "(Ultimate: enable the Command Interface)\r\n"); break;
+        default:      cputs(NO_NETWORK_TEXT); break;
         }
         cputs("Your name: "); put_nick(*nick ? nick : "-", 0); cputs("\r\n");
         textcolor(COLOR_YELLOW);
@@ -622,6 +623,10 @@ int main(void)
             else if (auto_mode || (*nick && (came_back || (NEEDS_SERVER ? *server : drv == DRV_RR))))
                 key = CH_ENTER;                     /* the online lobby */
         }
+#ifdef LOCAL_GAME_TEXT
+        if (autostart && drv == DRV_NONE)
+            key = 'l';                              /* no network: straight to the local game */
+#endif
         if (came_back && reason < 7) last_reason = reason;
         autostart = came_back = 0;
         if (!key) key = cgetc();
@@ -648,6 +653,8 @@ int main(void)
         if (key == 'l') {                       /* LOAD prints nothing here: say what happens */
             memset(HB, 0, HB_SIZE);
             title();
+            if (drv == DRV_NONE)                /* (an Ultimate without its Command Interface: say so) */
+                cputs(NO_NETWORK_TEXT "\r\n");
             cputs("Loading the game...");
 #ifdef LOCAL_GAME_FILE
             start_game(LOCAL_GAME_FILE);

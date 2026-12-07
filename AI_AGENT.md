@@ -61,6 +61,7 @@ Every OME game gives the player the same experience as Wizard of Wor:
    change name, change server. The name and (Ultimate, WiC64) the server's IP are asked when
    first needed and saved on the disk; once a server is set, later starts go straight to the
    lobby. The player can enter any server's IP, so they can also play on someone else's server.
+   Without network hardware a game with a local game (`LOCAL_GAME_TEXT`) loads it at once.
 2. **Lobby**: a list of everyone online *for this game*, with **PERSON**/**BOT** and
    **FREE**/**BUSY**/**PLAYING** (from the PLAYERS message).
 3. **Choose**: joystick/cursor up-down selects, **FIRE**/RETURN invites. The player can

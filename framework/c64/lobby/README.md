@@ -8,6 +8,8 @@ the same lobby (see the lobby standard in [AI_AGENT.md](../../../AI_AGENT.md)):
    **WiC64** (TCP) or **RR-Net** (raw Ethernet, VICE).
 2. It shows a menu: **L** local game (`LOCAL_GAME_TEXT`; it says "Loading the game..." while it loads), **H** head-to-head (games with `DIRECT_DELAY`),
    **RETURN** online via a game server, **N** change the name, **S** change the server (Ultimate, WiC64).
+   Without network hardware a game with **L** skips the menu and loads its local game at once; the screen
+   still says *Network: none found* (with the hint for the Ultimate's Command Interface) while it loads.
    The name and the server's IP (any server) are asked when first needed and saved on the disk.
    Once a server is set (RR-Net: once there is a name), later starts connect to the lobby at once.
 3. It connects and shows **everyone online for this game**: PERSON or BOT, and FREE, BUSY or PLAYING.
