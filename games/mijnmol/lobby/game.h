@@ -9,7 +9,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-/* the game on the server (server.json "games": id 9, module "lockstep", up to 8 players) */
+/* the game on the server (server.json "games": id 10, module "lockstep", up to 8 players) */
 #define GAME_ID       10
 #define GAME_VERSION  1
 
