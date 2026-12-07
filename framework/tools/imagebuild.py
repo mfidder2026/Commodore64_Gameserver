@@ -34,6 +34,7 @@ import subprocess
 import sys
 
 import c64env
+import vicemon
 
 FRAMEWORK = c64env.FRAMEWORK
 NET_SRC = os.path.join(FRAMEWORK, "c64", "net", "net.s")
@@ -212,5 +213,5 @@ class ImageGame:
         else:
             prg = self.build()
             if action == "run":
-                subprocess.Popen([c64env.vice("x64sc"), "-pal", "+drive8truedrive", "-virtualdev8",
+                subprocess.Popen([c64env.vice("x64sc"), "-pal", "+drive8truedrive", *vicemon.virtual_drive_args(),
                                   "-autostart", prg])

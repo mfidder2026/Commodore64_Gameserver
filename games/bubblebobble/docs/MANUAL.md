@@ -176,7 +176,7 @@ To make the game load in seconds instead of a minute, turn off true drive emulat
 
 - *Settings → Peripheral devices → Drive → True drive emulation*: off
 - together with *Virtual device traps*: on
-- or on the command line: `+drive8truedrive -virtualdev8`
+- or on the command line: `+drive8truedrive -virtualdev8` (VICE 3.10: `+drive8truedrive -trapdevice8`)
 
 ### VICE with the WiC64 emulation (simplest)
 
@@ -184,7 +184,7 @@ To make the game load in seconds instead of a minute, turn off true drive emulat
 - VICE connects to the server through the PC's normal network. If the server runs on the same PC, the server address is `127.0.0.1`.
 
 ```bash
-x64sc -userportdevice 23 +drive8truedrive -virtualdev8 -autostart bblan.d64
+x64sc -userportdevice 23 +drive8truedrive -virtualdev8 -autostart bblan.d64     # VICE 3.10: -trapdevice8
 ```
 
 ### VICE with RR-Net
@@ -196,7 +196,7 @@ x64sc -userportdevice 23 +drive8truedrive -virtualdev8 -autostart bblan.d64
 - On Windows this needs Npcap.
 
 ```bash
-x64sc -ethernetcart -ethernetcartmode 1 -ethernetioif "\Device\NPF_{...}" +drive8truedrive -virtualdev8 -autostart bblan.d64
+x64sc -ethernetcart -ethernetcartmode 1 -ethernetioif "\Device\NPF_{...}" +drive8truedrive -virtualdev8 -autostart bblan.d64     # VICE 3.10: -trapdevice8
 ```
 
 Two VICEs and the server on one PC work fine this way. Each VICE needs its own copy of `bblan.d64`, because the lobby makes up a MAC address and saves it in `BBLAN.CFG`. Two C64s with the same MAC would not work.

@@ -227,7 +227,8 @@ Wor) and the game still meets the standard above.
 ## Conventions
 
 - **Python tools** import `c64env` for VICE/cc65. Never hard-code paths to a user's machine.
-- **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`.
+- **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`
+  through `vicemon.start()`, or `vicemon.virtual_drive_args()`: VICE 3.10 renamed it (`-trapdevice8`).
   Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`. A game that scans the
   keyboard matrix itself (Mijnmol's level codes): make CIA 1 port B an output through the monitor (`bank cpu`,
   `> dc03 ff`) and write a row low to `$DC01`; every column then reads that row as pressed. Rows 0-4 are also

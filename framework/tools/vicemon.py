@@ -64,8 +64,8 @@ _trap_args: list[str] | None = None
 
 
 def virtual_drive_args() -> list[str]:
-    """VICE's fast virtual drive 8: "-virtualdev8" up to VICE 3.8; VICE 3.9 and later call it a trap
-    device ("-busdevice8 -trapdevice8"). Asks this VICE's -help once; when that says nothing, the old
+    """VICE's fast virtual drive 8: "-virtualdev8" up to VICE 3.9; VICE 3.10 calls it a trap device
+    ("-busdevice8 -trapdevice8"). Asks this VICE's -help once; when that says nothing, the old
     option."""
     global _trap_args
     if _trap_args is None:

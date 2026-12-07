@@ -75,6 +75,10 @@ if /i "%MODE%"=="wic64" (
   )
 )
 
+:: ---- the fast drive 8: VICE 3.10 calls it a trap device (-trapdevice8), VICE 3.9 a virtual device
+set "FASTDRIVE=-virtualdev8"
+"%X64%" -help 2>&1 | findstr /c:"-trapdevice8" >nul && set "FASTDRIVE=-trapdevice8"
+
 echo Starting %GAME% in VICE with %MODE% ...
-start "" "%X64%" -pal !NET! +drive8truedrive -virtualdev8 -autostart "%HERE%my-disks\%GAME%.d64"
+start "" "%X64%" -pal !NET! +drive8truedrive !FASTDRIVE! -autostart "%HERE%my-disks\%GAME%.d64"
 endlocal

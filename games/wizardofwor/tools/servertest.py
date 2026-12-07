@@ -27,6 +27,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import VICE_DIR  # noqa: E402
 import c64env  # noqa: E402  (paths.py put framework/tools on the path)
+import vicemon  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
@@ -103,7 +104,7 @@ def main() -> None:
             subprocess.run([c1541, "-attach", disk, "-write", cfg, "wow.cfg,s"], check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             vices.append(subprocess.Popen(
-                [x64sc, "-default", "-minimized", "-sounddev", "dummy", "+drive8truedrive", "-virtualdev8",
+                [x64sc, "-default", "-minimized", "-sounddev", "dummy", "+drive8truedrive", *vicemon.virtual_drive_args(),
                  "-userportdevice", "23", "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}",
                  "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
             time.sleep(4)

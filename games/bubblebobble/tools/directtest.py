@@ -14,6 +14,7 @@ import sys
 import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dettest import BUILD, ROOT, VICE, c64env, monitor, read_mem  # noqa: E402
+import vicemon  # noqa: E402  (dettest put framework/tools on the path)
 
 C1541 = c64env.vice("c1541")
 DEFAULT_IF = r"\Device\NPF_{BD187BD7-EF69-4A3B-B098-BEC90E6A20AA}"   # as tools/nettest.py
@@ -57,7 +58,7 @@ def main():
         for tag, nick, auto, mac, port in PLAYERS:
             disk = make_disk(tag, nick, auto, mac)
             vices.append(subprocess.Popen(
-                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", "-virtualdev8",
+                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", *vicemon.virtual_drive_args(),
                  "-ethernetcart", "-ethernetcartmode", "1", "-ethernetioif", iface,
                  "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}",
                  "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
