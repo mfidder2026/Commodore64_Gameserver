@@ -157,7 +157,8 @@ Wor) and the game still meets the standard above.
 ### Archon (`games/archon`)
 
 - One file on the tape (`$0801-$A9FF`, a block move, then `$6100`). The snapshot is taken at `$6100` from the
-  file without the cracker's line (`tools/crackfix.py`); that clean file is also the lobby's key L (`archl`).
+  file without the cracker's line (`tools/crackfix.py`); that clean file is also the lobby's key L (`archl`),
+  with a `JMP $0810` at `$080D`: the lobby starts every game at `$080D` (SYS 2061), the tape's file has SYS 2064.
 - Virtual frames as in M.U.L.E.: the raster IRQ's frame logic (through `$BCCC`) runs as `arch_tick` where the
   main program waits (`tools/waits.py`). The KERNAL's jiffy clock (`$A0-$A2`) is virtual too: 6 jiffies per
   5 ticks, the CIA timer IRQ only acknowledged. Wait stubs come first in `$C500` (same addresses in every build).

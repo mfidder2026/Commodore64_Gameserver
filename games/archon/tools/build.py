@@ -33,7 +33,7 @@ waits.generate()                        # src/waits.inc, src/areas-waits.json
 GAME = imagebuild.ImageGame(ROOT, snapshot="orig/archon-6100.bin", lobby_file="archon",
                             files={"NET_UCI": "archu", "NET_WIC": "archw", "NET_RR": "archr"},
                             disk_title="archon ome,ar",
-                            extra_files=lambda: [(crackfix.clean(), "archl")])   # the original (key L)
+                            extra_files=lambda: [(crackfix.for_lobby(), "archl")])   # the original (key L)
 GAME.variants = {d: "areas-online.json" for d in ("ONLINE", "DETTEST", "NET_UCI", "NET_WIC", "NET_RR")}
 build = GAME.build
 read_labels = GAME.read_labels
