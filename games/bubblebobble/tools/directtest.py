@@ -57,11 +57,12 @@ def main():
     try:
         for tag, nick, auto, mac, port in PLAYERS:
             disk = make_disk(tag, nick, auto, mac)
-            vices.append(subprocess.Popen(
+            vices.append(vicemon.Vice(
                 [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", *vicemon.virtual_drive_args(),
                  "-ethernetcart", "-ethernetcartmode", "1", "-ethernetioif", iface,
                  "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}",
-                 "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                 "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=os.name != "nt"))
             time.sleep(4)   # VICE instances started together miss their monitor port
         t0 = time.time()
         n = 0
