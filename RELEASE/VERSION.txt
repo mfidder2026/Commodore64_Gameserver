@@ -1,4 +1,4 @@
-C64 Game Server release, 2026-12-06 (based on commit c157346)
+C64 Game Server release, 2026-12-07 (based on commit e5d0edc)
   games/archon.d64  Archon OME (game id 7)
   games/bubblebobble.d64  Bubble Bobble OME (game id 3)
   games/explodingfist.d64  Exploding Fist OME (game id 4)
