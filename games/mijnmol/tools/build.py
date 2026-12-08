@@ -115,6 +115,9 @@ def net(variant: str = "net", defines: list[str] | None = None) -> str:
         if len(set(where.values())) != 1:
             sys.exit(f"{name} is not at the same address in every driver: {where}")
     first = labels_per["uci"]
+    with open(os.path.join(BUILD, "main.lbl"), "w") as f:  # for framework/tools/nettest.py --direct (net_tick)
+        for name in SHARED:
+            f.write(f"al {first[name]:06X} .{name}\n")
     with open(os.path.join(out, "gen_net.asm"), "w") as f:
         f.write("// made by tools/build.py: do not edit\n.const NET_AVAILABLE = 1\n")
         f.write(".label NET_START = $b000\n.label NET_STEP = $b003\n.label NET_IDLE = $b006\n"

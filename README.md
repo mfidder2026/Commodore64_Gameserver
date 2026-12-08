@@ -504,7 +504,7 @@ Some older design notes inside the game folders are in Dutch.
 | M.U.L.E. OME | 2, 3 and 4 VICEs over RR-Net and WiC64 at a table, matching checksums (four players: 660 compared in 4 minutes); deterministic with 0-4 human players (PAL, NTSC, delays), up to 50,000 ticks. In VICE about 37 ticks per second (50 on a real C64) |
 | Archon OME | VICE ↔ VICE over RR-Net (10 minutes, 334 checksums compared) and WiC64 and C64 ↔ bot verified, back to the lobby after the game; deterministic over a whole game with 0-2 human players (PAL, NTSC, delays). In VICE about 36 (RR-Net) / 33 (WiC64) ticks per second |
 | Spy vs Spy OME | VICE ↔ VICE at a table over RR-Net and WiC64 (matching checksums), alone against the computer, back to the lobby after the game; the private screen; deterministic with a bot against the computer and with two bots, levels 1-8 (PAL, NTSC, delays). In VICE about 25 passes per second online (34 locally) |
-| Mijnmol | VICE at tables over WiC64: co-op with 2 and 4 C64s, battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums; every mode starts and plays in VICE (`tools/smoketest.py`). In VICE about 15 ticks per second with eight C64s (25 on a real C64). RR-Net and head-to-head not yet tested |
+| Mijnmol | VICE at tables over WiC64: co-op with 2 and 4 C64s, battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums; every mode starts and plays in VICE (`tools/smoketest.py`). In VICE about 15 ticks per second with eight C64s (25 on a real C64). Over RR-Net (VICE with Npcap on Windows): co-op with 4 C64s at a table, and head-to-head without a server with 2 and 4 C64s |
 | Real C64 Ultimate / WiC64 hardware | built, **not yet tested on real hardware** |
 
 ## Credits and legal

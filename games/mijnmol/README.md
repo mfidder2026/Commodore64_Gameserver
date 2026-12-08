@@ -35,8 +35,7 @@ English version, `mijnmol-nl.d64` the Dutch one; they play together online.
   Co-op with more than four moles plays a battle; alone at the table the host plays solo.
   **Q** (any player) ends the game for everyone; after the game every C64 goes back to the lobby.
 - **Head-to-head, without a server:** **H** in the start menu; the host opens a table on the LAN,
-  the others join (C64 Ultimate with the Command Interface's `$0A`, or VICE with RR-Net; not yet
-  tested).
+  the others join (C64 Ultimate with the Command Interface's `$0A`, or VICE with RR-Net).
 
 The rules, the modes, the beasts and the memory map: [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -45,7 +44,7 @@ The rules, the modes, the beasts and the memory map: [docs/DESIGN.md](docs/DESIG
 | Step | State |
 |---|---|
 | 1. The game: solo, co-op 2-4, battle 2-8, English and Dutch | **done**: `python tools/smoketest.py` starts every mode in VICE |
-| 2. Online, at a table | **done** over WiC64: VICE ↔ VICE (`nettest.py --wic64`), co-op with 2 and 4 C64s and battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums. RR-Net, the C64 Ultimate and head-to-head use the same code but are **not yet tested** with this game |
+| 2. Online, at a table | **done** over WiC64: VICE ↔ VICE (`nettest.py --wic64`), co-op with 2 and 4 C64s and battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums. Over RR-Net (VICE with Npcap on Windows): co-op with 4 C64s through the server (`nettest.py . 120 --players 4`) and head-to-head without a server with 2 and 4 C64s (`nettest.py . 60 --direct [--players 4]`). The C64 Ultimate is **not yet tested** with this game |
 | 3. Docs and release | **done** |
 
 ## Building
