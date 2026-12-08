@@ -23,7 +23,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
-sys.path.insert(0, os.path.join(build.ROOT, "..", "..", "framework", "tools"))
+sys.path.insert(0, os.path.join(build.FRAMEWORK, "tools"))
 import vicemon  # noqa: E402
 
 SCENARIOS = {"solo": (1, 1), "coop2": (2, 2), "coop4": (2, 4), "battle4": (3, 4), "battle8": (3, 8)}

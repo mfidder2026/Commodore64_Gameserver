@@ -32,8 +32,11 @@ TOOLS = os.path.join(ROOT, "tools")
 SRC = os.path.join(ROOT, "src")
 BUILD = os.path.join(ROOT, "build")
 GEN = os.path.join(BUILD, "gen")
-sys.path.insert(0, os.path.join(ROOT, "..", "..", "framework", "tools"))
-sys.path.insert(0, os.path.join(ROOT, "..", "..", "framework", "c64", "packer"))
+# the game server's framework: framework/ in Mijnmol's own repository, ../../framework in the game server's
+FRAMEWORK = next((p for p in (os.path.join(ROOT, "framework"), os.path.join(ROOT, "..", "..", "framework"))
+                  if os.path.isdir(p)), os.path.join(ROOT, "framework"))
+sys.path.insert(0, os.path.join(FRAMEWORK, "tools"))
+sys.path.insert(0, os.path.join(FRAMEWORK, "c64", "packer"))
 import c64env  # noqa: E402
 from pack import pack  # noqa: E402
 
