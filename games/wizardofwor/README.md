@@ -90,7 +90,7 @@ Network notes:
 Requirements (Windows):
 
 - Python 3
-- WSL with Ubuntu (64tass runs there; the build fetches it from the Ubuntu archive on first use)
+- 64tass: a native one (`TASS_DIR`, `paths.local.json`, a `c64/64tass` folder next to the repository, or the PATH); without one, WSL with Ubuntu (the build then fetches 64tass from the Ubuntu archive on first use)
 - [VICE](https://vice-emu.sourceforge.io/) (cartconv, c1541, and for testing x64sc)
 - [cc65](https://cc65.github.io/) (only ca65/ld65, for the ip65 network stack)
 - .NET 8 SDK (only for the game server)

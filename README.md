@@ -437,7 +437,7 @@ command, disk image, tests) that the root `build.py` reads.
 
 You need Python 3 and Pillow, the .NET 8 SDK,
 [cc65](https://cc65.github.io/) and [VICE](https://vice-emu.sourceforge.io/).
-Wizard of Wor also needs WSL with Ubuntu, because 64tass runs there.
+Wizard of Wor also needs 64tass: a native one (`TASS_DIR`, `paths.local.json` or `c64/64tass`), or WSL with Ubuntu, where the build fetches it.
 
 The tools are found through
 [framework/tools/c64env.py](framework/tools/c64env.py), which tries these in order:

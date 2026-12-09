@@ -122,7 +122,7 @@ Wor) and the game still meets the standard above.
 
 - Every change to the original image is a same-size patch. The cartridge build must
   keep matching `BASELINE_CART_MD5` (checked by `tools/build.py`).
-- 64tass runs in WSL (`tools/64tass.sh`).
+- 64tass: a native one (`TASS_DIR`, `paths.local.json` or `c64/64tass/`), otherwise in WSL (`tools/64tass.sh`).
 - Determinism: `python tools/dettest.py` (PAL vs NTSC).
 - The network code lives at `$5D00-$7FFF` (`src/net/`); its data ends at about `$7F58`, so only about
   170 bytes are left there. The drivers are `uci.asm`, `net_rrnet.asm` (ip65, UDP) and `wic64.asm`

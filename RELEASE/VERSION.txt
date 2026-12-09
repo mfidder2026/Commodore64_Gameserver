@@ -1,4 +1,4 @@
-C64 Game Server release, 2026-12-07 (based on commit e5d0edc)
+C64 Game Server release, 2026-12-09 (based on commit aac8581)
   games/archon.d64  Archon OME (game id 7)
   games/bubblebobble.d64  Bubble Bobble OME (game id 3)
   games/explodingfist.d64  Exploding Fist OME (game id 4)
@@ -6,6 +6,7 @@ C64 Game Server release, 2026-12-07 (based on commit e5d0edc)
   games/mijnmol-nl.d64  Mijnmol: the Dutch version
   games/mule.d64  M.U.L.E. OME (game id 6)
   games/mule-original.d64  M.U.L.E.: the original game
+  games/nebulakart.d64  Nebula Kart OME (game id 9)
   games/pitstop2.d64  Pitstop II OME (game id 5)
   games/spyvsspy.d64  Spy vs Spy OME (game id 8)
   games/wizardofwor.d64  Wizard of Wor OME (game id 1)

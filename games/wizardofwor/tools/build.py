@@ -5,7 +5,8 @@ Build script for Wizard of Wor LAN.
     python tools/build.py run        build and start the PRG in VICE
     python tools/build.py shot [N]   build, run N million cycles in VICE (warp) and save a screenshot
 
-64tass runs inside WSL (tools/64tass.sh fetches it on first use).
+64tass: a native one (TASS_DIR, paths.local.json, c64/64tass next to the repository, or the PATH);
+without one it runs inside WSL (tools/64tass.sh fetches it on first use).
 VICE and cc65: see framework/tools/c64env.py (VICE_DIR / CC65_BIN, paths.local.json in the repository root, a c64 folder next to it, or the PATH).
 """
 from __future__ import annotations
@@ -28,9 +29,23 @@ BASELINE_CART_MD5 = "c2c674a27896a389ff31cc0bb42292fc"
 IMAGE_BASE = 0x4000  # the PRG image starts here (src/loader.asm); the original game is at $8000
 
 
+def find_tass() -> str | None:
+    """A native 64tass: TASS_DIR, paths.local.json, a c64/64tass folder next to the repository, or the PATH."""
+    import c64env  # (imported by paths)
+    d = c64env.tool_dir("TASS_DIR", "64tass", "c64", "64tass")
+    return os.path.join(d, "64tass" + (".exe" if os.name == "nt" else "")) if d else None
+
+
+TASS = find_tass()
+
+
 def tass(*args: str) -> None:
-    """Run 64tass in WSL with the project root as working directory (paths relative, forward slashes)."""
-    cmd = ["wsl", "-d", WSL_DISTRO, "--", "bash", "tools/64tass.sh", "-q", *args]
+    """Run 64tass with the project root as working directory (paths relative, forward slashes).
+    A native 64tass if there is one, otherwise the one inside WSL (tools/64tass.sh)."""
+    if TASS:
+        cmd = [TASS, "-q", *args]
+    else:
+        cmd = ["wsl", "-d", WSL_DISTRO, "--", "bash", "tools/64tass.sh", "-q", *args]
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     out = (r.stdout + r.stderr).strip()
     if r.returncode != 0:
