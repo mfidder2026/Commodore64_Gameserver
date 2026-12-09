@@ -275,3 +275,14 @@ static void table_lobby(void)
         }
     }
 }
+
+#ifdef HANDOFF_NAMES
+/* the seats' names for the game: 4 x 8 characters at $03D8 (game.h HANDOFF_NAMES);
+   all 0 when the session did not come from a table with names (head-to-head) */
+static void handoff_names(void)
+{
+    unsigned char i;
+    memset(HB_NAMES, 0, 32);
+    for (i = 0; i < my_count && i < 4; ++i) strncpy((char *)HB_NAMES + i * 8, my_nicks[i], 8);
+}
+#endif

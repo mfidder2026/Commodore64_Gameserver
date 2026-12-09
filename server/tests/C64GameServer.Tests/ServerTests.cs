@@ -123,7 +123,7 @@ public class LobbyTests
 
     [Theory]
     [InlineData(2, 1, 1, "ANNA", RejectReason.Version)]
-    [InlineData(1, 9, 1, "ANNA", RejectReason.UnknownGame)]
+    [InlineData(1, 99, 1, "ANNA", RejectReason.UnknownGame)]
     [InlineData(1, 1, 7, "ANNA", RejectReason.Version)]
     [InlineData(1, 1, 1, "anna", RejectReason.BadName)]
     public void Invalid_hello_is_rejected(byte proto, byte game, byte version, string nick, RejectReason reason)
