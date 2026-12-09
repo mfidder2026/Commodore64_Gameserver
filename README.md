@@ -199,7 +199,7 @@ lobby loads the original game.
 </p>
 
 A new game rather than a port: a pseudo-3D kart racer (Kick Assembler, its own repository
-[nebula-kart](https://github.com/mfidder2026/nebula-kart)) across three alien worlds. Up to four
+[Nebula-Kart](https://github.com/mfidder2026/Nebula-Kart)) across three alien worlds. Up to four
 racers each drive their own kart on their own C64 and see the race from it; the computer drives
 the empty karts. In the lobby a host opens a table with the race (the cup of three tracks, or one
 track). Built for lockstep from the start: every person's kart runs the full physics in the same

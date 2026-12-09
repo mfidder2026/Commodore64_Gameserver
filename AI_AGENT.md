@@ -192,7 +192,7 @@ Wor) and the game still meets the standard above.
 ### Nebula Kart (`games/nebulakart`)
 
 - A new game with source (Kick Assembler), in its own repository: the submodule `games/nebulakart/nebula-kart`
-  ([mfidder2026/nebula-kart](https://github.com/mfidder2026/nebula-kart)). Change the game there and update the
+  ([mfidder2026/Nebula-Kart](https://github.com/mfidder2026/Nebula-Kart)). Change the game there and update the
   submodule here. `$NEBULA_KART_DIR` builds from another copy. The build needs Java and Kick Assembler
   (`$KICKASS_JAR`, `paths.local.json` or `c64/kick/KickAss.jar`).
 - `tools/build.py` assembles `net.s` for `$E000` per network type (`net.bin`, `netsyms.asm`), builds the game with

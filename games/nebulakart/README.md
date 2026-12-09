@@ -5,7 +5,7 @@
 **Nebula Kart** is a new game, not a port: a pseudo-3D kart racer for the C64 across three alien
 worlds (Dune Run, Ice Ridge, Lava Rift, Neon Canyon, Moss Moon), with parallax skies, hills, jumps, time gates and a sprite
 multiplexer. Its source lives in its own repository,
-[mfidder2026/nebula-kart](https://github.com/mfidder2026/nebula-kart) (Kick Assembler), here as the
+[mfidder2026/Nebula-Kart](https://github.com/mfidder2026/Nebula-Kart) (Kick Assembler), here as the
 submodule `nebula-kart`. The game was built for lockstep from the start.
 
 <p align="center">
