@@ -1,0 +1,64 @@
+# MIJNMOL: battle arenas (2 to 8 players against each other). Each arena: a line
+# "= ENGLISH NAME | DUTCH NAME" and then 12 lines of 20 characters. Names: at most 16 characters each.
+#   #  granite     .  floor     %  loose earth
+#   D  earth with extra dynamite    V  earth with flame    L  earth with boot    *  earth with gem
+#   1-8  starts of the moles (1 Moos, 2 Mies, ...): with n players the first n are used, so 1-2
+#        and 3-4 lie in opposite corners. Every arena is point-symmetric (fair), has no ladder
+#        and no enemies; each start has two free cells next to it to escape its own dynamite.
+
+= THE PILLARS | DE PILAREN
+####################
+#1.%D.%%%5.%%..%%.3#
+#.#%#.#.#.*#.#.#.#.#
+#.V%%%%%%%%.%.%.%%.#
+#.#.#.#%#%%#L#.#%#.#
+#7.%..%%.%.%%..%DV.#
+#.VD%..%%.%.%%..%.8#
+#.#%#.#L#%%#%#.#.#.#
+#.%%.%.%.%%%%%%%%V.#
+#.#.#.#.#*.#.#.#%#.#
+#4.%%..%%.6%%%.D%.2#
+####################
+
+= CROSSROADS | DE KRUISGANG
+####################
+#1....%.%5.%%%L%%.3#
+#.%D.%%.#.%%.....%.#
+#.%##V###.%%%..V##.#
+#%%##%##.%%%%##%%.%#
+#7.D%%.%%%...*%....#
+#....%*...%%%.%%D.8#
+#%.%%##%%%%.##%##%%#
+#.##V..%%%.###V##%.#
+#.%.....%%.#.%%.D%.#
+#4.%%L%%%.6%.%....2#
+####################
+
+= THE CHAMBERS | DE KAMERS
+####################
+#1..%...%5..%%%...3#
+#.%%.%.#...D#%D%...#
+#...%%V#%%..#%.%%L.#
+#.###.##V..%#..##%.#
+#7.%%.%%.%.%.*%.%%.#
+#.%%.%*.%.%.%%.%%.8#
+#.%##..#%..V##.###.#
+#.L%%.%#..%%#V%%...#
+#...%D%#D...#.%.%%.#
+#4...%%%..6%...%..2#
+####################
+
+= THE OPEN FIELD | HET OPEN VELD
+####################
+#1.%%%.%%5.%%.%.%.3#
+#..%%D.D%.%%.%..%..#
+#.%%%#.%.%%%%%..#%%#
+#%%%%V%*%.%.%.%L%%%#
+#7....%V#%.%.%%..%.#
+#.%..%%.%.%#V%....8#
+#%%%L%.%.%.%*%V%%%%#
+#%%#..%%%%%.%.#%%%.#
+#..%..%.%%.%D.D%%..#
+#4.%.%.%%.6%%.%%%.2#
+####################
+

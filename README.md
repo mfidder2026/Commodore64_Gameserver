@@ -68,6 +68,7 @@ the repository (*Code → Download ZIP*) and open that folder:
 | ![](games/archon/docs/images/board.png) | **Archon OME**<br>The light side against the dark side: a chess-like board, every capture a real-time battle. The standard lobby. | 7 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/archon](games/archon/README.md) |
 | ![](games/spyvsspy/docs/images/split-screen.png) | **Spy vs Spy OME**<br>White against black in the embassy: traps, fights, the airport. The lobby has tables; alone, you play against the computer's spy. Optional: each C64 shows only its own spy. | 8 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/spyvsspy](games/spyvsspy/README.md) |
 | ![](games/nebulakart/docs/images/race.png) | **Nebula Kart OME**<br>A pseudo-3D kart race for up to four C64s, each with its own view; the computer drives the empty karts. The lobby has tables: the cup or one track. A new game, built for lockstep. | 9 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/nebulakart](games/nebulakart/README.md) |
+| ![](games/mijnmol/docs/images/battle.png) | **Mijnmol**<br>An original game written for this repository: moles with dynamite in a mine. Solo, co-op for 2-4 moles, or a battle of up to eight C64s at one table. English and Dutch. | 10 | Ultimate, WiC64, VICE (WiC64 or RR-Net) | [games/mijnmol](games/mijnmol/README.md) |
 
 All games run on the same networks. In VICE the WiC64 emulation is the
 simplest: `RELEASE/vice-wic64.bat` sets it up.
@@ -204,6 +205,24 @@ the empty karts. In the lobby a host opens a table with the race (the cup of thr
 track). Built for lockstep from the start: every person's kart runs the full physics in the same
 order on every C64, and the display only reads the game state.
 → [Nebula Kart OME README](games/nebulakart/README.md)
+
+### Mijnmol
+
+<p align="center">
+  <img src="games/mijnmol/docs/images/title.png" width="32%" alt="The title picture">
+  <img src="games/mijnmol/docs/images/lift.png" width="32%" alt="The lift scene">
+  <img src="games/mijnmol/docs/images/battle.png" width="32%" alt="Eight moles in a battle">
+</p>
+
+The only game here that is not a classic: an original maze game written in Kick Assembler for
+this repository. Moos the mole blasts his way through the mine with dynamite, past beetles,
+slimers and bats; before every level a lift takes the moles down the shaft. Alone, with up to
+four moles together through the mine (joysticks 3 and 4 on a 4-player adapter), or online at
+a table: co-op for 2-4 moles, or a battle of up to eight C64s, the last mole standing wins the
+round. The mine fills the screen: scores, lives and every mole's dynamite are shown in the
+opened border. The framework's `net.s` with eight players; one game file holds all three drivers.
+English (`mijnmol.d64`) and Dutch (`mijnmol-nl.d64`).
+→ [Mijnmol README](games/mijnmol/README.md)
 
 ## How it works
 
@@ -408,6 +427,7 @@ games/
   archon/                   Archon OME          (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   spyvsspy/                 Spy vs Spy OME      (game.json, README.md, orig, src, lobby/game.h, tools, docs)
   nebulakart/               Nebula Kart OME     (game.json, README.md, nebula-kart (submodule), lobby/game.h, tools, docs)
+  mijnmol/                  Mijnmol             (game.json, README.md, src, levels, lobby/game.h, tools, docs)
 ```
 
 Each game folder is self-contained and has a `game.json` (id, module, build
@@ -501,6 +521,7 @@ Some older design notes inside the game folders are in Dutch.
 | Archon OME | VICE ↔ VICE over RR-Net (10 minutes, 334 checksums compared) and WiC64 and C64 ↔ bot verified, back to the lobby after the game; deterministic over a whole game with 0-2 human players (PAL, NTSC, delays). In VICE about 36 (RR-Net) / 33 (WiC64) ticks per second |
 | Spy vs Spy OME | VICE ↔ VICE at a table over RR-Net and WiC64 (matching checksums), alone against the computer, back to the lobby after the game; the private screen; deterministic with a bot against the computer and with two bots, levels 1-8 (PAL, NTSC, delays). In VICE about 25 passes per second online (34 locally) |
 | Nebula Kart OME | 2 and 4 VICEs at a table over WiC64 (four players: 204 matching checksums in 2 minutes), the names from the lobby in the HUD, back to the lobby after the race; deterministic with four bots over 9000 ticks (PAL, NTSC, delays). In VICE about 26 (two players) / 17 (four) ticks per second over WiC64; RR-Net not yet tested |
+| Mijnmol | VICE at tables over WiC64: co-op with 2 and 4 C64s, battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums; every mode starts and plays in VICE (`tools/smoketest.py`). In VICE about 15 ticks per second with eight C64s (25 on a real C64). Over RR-Net (VICE with Npcap on Windows): co-op with 4 C64s at a table, and head-to-head without a server with 2 and 4 C64s |
 | Real C64 Ultimate / WiC64 hardware | built, **not yet tested on real hardware** |
 
 ## Credits and legal

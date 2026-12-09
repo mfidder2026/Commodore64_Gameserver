@@ -18,23 +18,35 @@
 ;   checksum (16), 8 inputs for ticks newest-7..newest
 ; Input byte: bits 0-4 joystick (active low, as $DC00), bit 5 pause key (C=),
 ; bit 6 quit key (Q), both active high.
+; A receiver takes an input only for the tick right after the newest one it
+; has (never across a gap left by lost packets); while waiting, every other
+; resend carries the window that ends 4 ticks earlier (resend_input).
 ;
 ; The game supplies "netgame.inc" (assemble with -I games/<game>/src):
 ;   .define NET_LOBBY "NAME"        file name of the lobby on the disk
 ;   NET_WIC_SEND_EVERY = 2/4          optional: a WiC64 sends every n-th tick
+;   NET_WIC_POLL_EVERY = 8            optional: a WiC64 also reads every n-th
+;                                    tick when no input is missing (see the
+;                                    WiC64 driver: VICE loses what the C64
+;                                    does not read within 30 frames)
 ;   NET_TAIL = $xxxx                 128 bytes of RAM for net_end's last part
 ;                                    (outside $A000-$BFFF and $D000-$FFFF,
 ;                                    not needed by the game after a session)
 ;   .define NET_CK_START a, b, ...   areas for the state checksum
 ;   .define NET_CK_LEN   n, m, ...   (lengths 1-256; 256 = 0)
-;   NET_PLAYERS = 4                  optional: up to 4 players (default 2).
+;   NET_PLAYERS = 4                  optional: up to 8 players (default 2).
 ;                                    The session's players are slots 0 ..
 ;                                    n-1 (handoff: HB_PLAYERS); net_in0 ..
-;                                    net_in3 follow each other, slots that
+;                                    net_in<n-1> follow each other, slots that
 ;                                    are not in the session stay idle. The
 ;                                    server relays a player's INPUT with the
 ;                                    type $80+slot (games with more than two
 ;                                    seats), so the receiver knows the sender
+;   NET_INPUT = $xxxx                optional: the game's own routine for the local
+;                                    input (returns A in the input byte format,
+;                                    may change X and Y), instead of joystick
+;                                    port 2, C= and Q: a game played with the
+;                                    keyboard
 ;   NET_BOT_PERSON = 1               optional: the test bot (NETBOT) moves like a
 ;                                    person: a direction, a pause, the button
 ;   NET_SPLIT = 1                    optional: four segments instead of one
@@ -74,6 +86,7 @@ NET_WIC_SEND_EVERY = 2                  ; 1, 2 or 4; delay + this must be <= 8
 .ifndef NET_PLAYERS
 NET_PLAYERS = 2
 .endif
+.assert NET_PLAYERS >= 2 .and NET_PLAYERS <= 8, error, "NET_PLAYERS: 2-8 (the INPUT type is $80 + slot)"
 
 .export net_hb, net_start, net_step, net_idle, net_end
 .export net_in0, net_in1, net_keys, net_tick, net_flag2, net_waited
@@ -88,7 +101,7 @@ HB_SESSION      = 4
 HB_SEED         = 5                     ; 2 bytes
 HB_DELAY        = 7                     ; input delay in ticks (1-4)
 HB_SOCKET       = 8                     ; UCI socket
-HB_FLAGS        = 9                     ; bit 0: test bot plays; bits 1-2: head-to-head,
+HB_FLAGS        = 9                     ; bit 0: test bot plays; bits 1-3: head-to-head,
                                         ; our slot (no server sets it in INPUT)
 HB_DEVICE       = 10                    ; drive the lobby was loaded from
 HB_PLAYERS      = 11                    ; bits 0-3: players in the session (START;
@@ -127,7 +140,7 @@ net_tick:       .word   0               ; ticks played in this session
 net_in0:        .byte   IDLE_INPUT      ; input of slot 0 for this tick
 net_in1:        .byte   IDLE_INPUT      ; input of slot 1
 .if NET_PLAYERS > 2
-                .res    NET_PLAYERS-2, IDLE_INPUT ; slot 2, 3
+                .res    NET_PLAYERS-2, IDLE_INPUT ; slot 2 ..
 .endif
 net_keys:       .byte   0               ; key bits (5 pause, 6 quit) of all
 net_flag2:      .byte   0               ; a game's NMI handler ORs $DD0D here (WiC64)
@@ -152,6 +165,7 @@ ls_ck:          .word   0               ; checksum                 } +6
 ls_rnew:        .word   0               ; newest remote tick received
 .endif
 ls_wait:        .word   0               ; raster wraps waited (2 per frame)
+ls_back:        .byte   0               ; resend_input: 1 = the older window
 ls_line:        .byte   0
 ls_idle:        .byte   0
 ls_tmp:         .res    2
@@ -297,6 +311,13 @@ net_step:
 .endif
         jsr     send_input
 @sent:
+.if .defined(NET_WIC) .and .defined(NET_WIC_POLL_EVERY)
+        lda     net_tick                ; read now and then even when nothing
+        and     #NET_WIC_POLL_EVERY-1   ; is missing (VICE, see the driver)
+        bne     :+
+        jsr     net_poll                ; may end the session (no return)
+:
+.endif
         lda     #0
         sta     ls_wait
         sta     ls_wait+1
@@ -326,7 +347,7 @@ net_step:
         and     #7                      ; only fills the network's queues (VICE's
         cmp     #7                      ; RR-Net is slow enough already)
         bne     :+
-        jsr     send_input
+        jsr     resend_input
 :       inc     net_waited              ; (statistics: total raster wraps waited)
         bne     :+
         inc     net_waited+1
@@ -430,7 +451,7 @@ net_idle:
         lda     ls_idle
         and     #31                     ; every 32 wraps, about 0.3 s
         bne     :+
-        jsr     send_input              ; (the last input again: the other
+        jsr     resend_input            ; (the last inputs again: the other
         jmp     net_poll                ; C64 ignores what it already has)
 :       rts
 
@@ -451,6 +472,9 @@ read_local:
         jmp     netbot
 :
 .endif
+.ifdef NET_INPUT                        ; the game reads its own controls
+        jmp     NET_INPUT
+.else
         lda     $DC02                   ; (a game may have made port A an input)
         pha
         lda     #$FF
@@ -469,6 +493,7 @@ read_local:
         and     #$1F
         ora     ls_tmp
         rts
+.endif
 
 .ifdef NETBOT
 .ifdef NET_SPLIT
@@ -534,11 +559,22 @@ nb_dirs:        .byte   $1F, $1B, $17, $1E, $1A, $16, $1B, $17
 .endif
 
 ; --- INPUT packet -----------------------------------------------------------
+; resend_input - while we wait: every other time the window that ends
+; WINDOW/2 ticks earlier (lnew-11 .. lnew-4, resend_old). A C64 that lost our
+; packets may still need a tick from before the newest window: it can be at
+; most 2*delay+1 ticks behind our lnew, so the two windows cover what it needs
+; (ls_lin keeps RING = 16 ticks).
+resend_input:
+        lda     ls_back
+        eor     #1
+        sta     ls_back
+        beq     send_input
+        jmp     resend_old              ; (in NETRX with NET_SPLIT: room there)
 send_input:
 .if NET_PLAYERS > 2                     ; head-to-head (no server): the type
         lda     net_hb+HB_FLAGS         ; carries our slot ($80 + slot), as
         lsr     a                       ; the server's relay sets it; with a
-        ora     #MSG_INPUT              ; server bits 1-2 are 0 ($80 only)
+        ora     #MSG_INPUT              ; server bits 1-3 are 0 ($80 only)
 .else
         lda     #MSG_INPUT
 .endif
@@ -606,6 +642,24 @@ CK_RANGES       = * - ck_len
 .ifdef NET_SPLIT
 .segment "NETRX"
 .endif
+resend_old:                             ; send_input for lnew - WINDOW/2
+        lda     ls_lnew
+        pha
+        lda     ls_lnew+1
+        pha
+        lda     ls_lnew
+        sec
+        sbc     #WINDOW/2
+        sta     ls_lnew
+        bcs     :+
+        dec     ls_lnew+1
+:       jsr     send_input
+        pla
+        sta     ls_lnew+1
+        pla
+        sta     ls_lnew
+        rts
+
 ; ============================================================================
 ; net_poll - let the driver work; handle one received message, if any
 ; ============================================================================
@@ -621,7 +675,7 @@ rx_done:
         rts
 :
 .if NET_PLAYERS > 2
-        cpx     #MSG_INPUT              ; INPUT from slot 0-3: $80-$83 (A is
+        cpx     #MSG_INPUT              ; INPUT from slot 0-7: $80-$87 (A is
         bcc     :+                      ; the length)
         cpx     #MSG_INPUT+NET_PLAYERS
         bcc     rx_input
@@ -649,7 +703,7 @@ rx_input:
         bcc     rx_done
 .if NET_PLAYERS > 2
         txa                             ; the sender: a player of the session,
-        and     #3                      ; not us
+        and     #7                      ; not us
         tax
         cpx     ls_np
         bcs     rx_done
@@ -674,16 +728,17 @@ rx_input:
         ldy     #8
 @in:
 .if NET_PLAYERS > 2
-        ldx     ls_slot                 ; only ticks 1-255 newer than rnew
-        lda     ls_tmp
-        sec
-        sbc     ls_rnlo,x
-        sta     ls_diff
+        ldx     ls_slot                 ; only the tick right after rnew: a
+        lda     ls_tmp                  ; packet that leaves a gap (lost ones
+        sec                             ; before it) must not move rnew past
+        sbc     ls_rnlo,x               ; ticks never received; a resend fills
+        sta     ls_diff                 ; the gap (resend_input)
         lda     ls_tmp+1
         sbc     ls_rnhi,x
         bne     @next
         lda     ls_diff
-        beq     @next
+        cmp     #1
+        bne     @next
         lda     ls_tmp
         sta     ls_rnlo,x
         lda     ls_tmp+1
@@ -695,15 +750,15 @@ rx_input:
         lda     RX_DATA,y
         sta     ls_rin,x
 .else
-        lda     ls_tmp                  ; only ticks 1-255 newer than rnew
-        sec
+        lda     ls_tmp                  ; only the tick right after rnew (see
+        sec                             ; above)
         sbc     ls_rnew
         tax
         lda     ls_tmp+1
         sbc     ls_rnew+1
         bne     @next
-        txa
-        beq     @next
+        dex
+        bne     @next
         ldx     ls_tmp
         jsr     ring_x
         lda     RX_DATA,y
@@ -1133,6 +1188,12 @@ drv_poll:
 ; net_msg as they complete (several can arrive at once).
 ; A game whose NMI handler reads $DD0D must OR that value into net_flag2,
 ; or the handshake bit it clears is lost.
+; VICE (3.10): after a TCP read its WiC64 keeps reading the socket by itself
+; every 30 frames and puts what it gets into an answer the C64 did not ask
+; for; the next command overwrites it. So a C64 must not go 30 frames
+; without a read while a session runs (keep ticking through pauses;
+; NET_WIC_POLL_EVERY), or bytes of the stream are lost and the messages
+; after them come out wrong.
 ; ----------------------------------------------------------------------------
 WIC_TCP_READ    = $22
 WIC_TCP_WRITE   = $23

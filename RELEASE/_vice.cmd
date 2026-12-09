@@ -39,8 +39,9 @@ if not defined GAME (
   echo   5  M.U.L.E. OME
   echo   6  Archon OME
   echo   7  Spy vs Spy OME
+  echo   8  Mijnmol
   echo.
-  choice /c 1234567 /n /m "Which game? "
+  choice /c 12345678 /n /m "Which game? "
   set "GAME=wizardofwor"
   if errorlevel 2 set "GAME=bubblebobble"
   if errorlevel 3 set "GAME=explodingfist"
@@ -48,6 +49,7 @@ if not defined GAME (
   if errorlevel 5 set "GAME=mule"
   if errorlevel 6 set "GAME=archon"
   if errorlevel 7 set "GAME=spyvsspy"
+  if errorlevel 8 set "GAME=mijnmol"
 )
 if not exist "%HERE%games\%GAME%.d64" (
   echo Unknown game "%GAME%": there is no games\%GAME%.d64
@@ -73,6 +75,10 @@ if /i "%MODE%"=="wic64" (
   )
 )
 
+:: ---- the fast drive 8: VICE 3.10 calls it a trap device (-trapdevice8), VICE 3.9 a virtual device
+set "FASTDRIVE=-virtualdev8"
+"%X64%" -help 2>&1 | findstr /c:"-trapdevice8" >nul && set "FASTDRIVE=-trapdevice8"
+
 echo Starting %GAME% in VICE with %MODE% ...
-start "" "%X64%" -pal !NET! +drive8truedrive -virtualdev8 -autostart "%HERE%my-disks\%GAME%.d64"
+start "" "%X64%" -pal !NET! +drive8truedrive !FASTDRIVE! -autostart "%HERE%my-disks\%GAME%.d64"
 endlocal

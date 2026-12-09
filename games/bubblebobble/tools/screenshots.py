@@ -14,6 +14,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dettest import BUILD, ROOT, VICE, monitor  # noqa: E402
+import vicemon  # noqa: E402  (dettest put framework/tools on the path)
 import nettest  # noqa: E402
 
 IMG = os.path.join(ROOT, "docs", "images")
@@ -42,7 +43,7 @@ def main():
                               "bots": ["BUBBLUN", "BOBBLUN"],
                               "settings": {"inputDelay": 2, "inputDelayWiC64": 4,
                                            "inputTimeoutSeconds": 10, "loadTimeoutSeconds": 150}}]}, f)
-    server = subprocess.Popen([os.path.join(srv, "bin", "C64GameServer.exe"), "server.json"], cwd=srv,
+    server = subprocess.Popen([*nettest.server_cmd(), "server.json"], cwd=srv,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     vices = []
     try:
@@ -51,10 +52,10 @@ def main():
         disk_b = nettest.make_disk("b", "BOB", "I", "021111111102")
         hw = ["-ethernetcart", "-ethernetcartmode", "1", "-ethernetioif", iface]
         for disk, port in ((disk_a, 6520), (disk_b, 6521)):
-            vices.append(subprocess.Popen(
-                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", "-virtualdev8",
+            vices.append(vicemon.Vice(
+                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", *vicemon.virtual_drive_args(),
                  *hw, "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}", "-autostart", disk],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt"))
             if port == 6520:
                 time.sleep(10)                # ALICE goes straight into the lobby
                 keys(6520, [133])             # F1: the setup screen

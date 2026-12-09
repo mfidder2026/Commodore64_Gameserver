@@ -8,10 +8,14 @@ Search order for each tool directory:
   3. a folder "c64" next to (or above) the repository: c64/vice/bin, c64/cc65/bin
   4. the PATH
 
+Kick Assembler (games written for it, e.g. Mijnmol): KICKASS_JAR (the file KickAss.jar) in the
+environment, in paths.local.json or as c64/kickass/KickAss.jar; Java from JAVA (the java program),
+JAVA_HOME or the PATH.
+
 Use:
     sys.path.insert(0, <repo>/framework/tools)
     import c64env
-    c64env.cc65("ca65"), c64env.vice("x64sc"), c64env.REPO
+    c64env.cc65("ca65"), c64env.vice("x64sc"), c64env.kickass(), c64env.REPO
 """
 from __future__ import annotations
 
@@ -69,6 +73,24 @@ def cc65(name: str) -> str:
 def vice(name: str = "x64sc") -> str:
     """x64sc, c1541, ..."""
     return _tool("VICE_DIR", name, "c64", "vice", "bin")
+
+
+def java() -> str:
+    """The java program: JAVA, JAVA_HOME/bin/java, or java on the PATH."""
+    home = os.environ.get("JAVA_HOME") or _local("JAVA_HOME")
+    for p in (os.environ.get("JAVA"), _local("JAVA"), home and os.path.join(home, "bin", "java" + _EXE)):
+        if p and os.path.isfile(p):
+            return p
+    return shutil.which("java") or sys.exit(f"error: java not found (set JAVA or JAVA_HOME, or add JAVA to {_LOCAL})")
+
+
+def kickass() -> list[str]:
+    """The command that runs Kick Assembler: [java, "-jar", KickAss.jar]."""
+    sib = _sibling("c64", "kickass")
+    for p in (os.environ.get("KICKASS_JAR"), _local("KICKASS_JAR"), sib and os.path.join(sib, "KickAss.jar")):
+        if p and os.path.isfile(p):
+            return [java(), "-jar", p]
+    sys.exit(f"error: KickAss.jar not found (set KICKASS_JAR or add it to {_LOCAL})")
 
 
 VICE_DIR = tool_dir("VICE_DIR", "x64sc", "c64", "vice", "bin") or ""

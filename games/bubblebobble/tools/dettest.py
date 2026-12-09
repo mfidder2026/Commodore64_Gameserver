@@ -27,6 +27,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "framework", "tools"))
 import c64env  # noqa: E402
+import vicemon  # noqa: E402  (Vice: kill() also stops the emulator behind macOS's x64sc script)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
@@ -113,12 +114,12 @@ def main():
     procs = []
     for i, (run, build, video) in enumerate(VARIANTS):
         port = 6510 + i
-        procs.append(subprocess.Popen(
+        procs.append(vicemon.Vice(
             [VICE, "-default", "-minimized", f"-{video}", "-warp", "-sounddev", "dummy",
              "-autostartprgmode", "1", "-remotemonitor",
              "-remotemonitoraddress", f"ip4://127.0.0.1:{port}",
              "-autostart", os.path.join(BUILD, build + ".prg")],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt"))
     print(f"running {len(VARIANTS)} VICE instances for {seconds:.0f} s ...")
     time.sleep(seconds)
 

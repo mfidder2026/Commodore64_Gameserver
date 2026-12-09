@@ -29,6 +29,12 @@ static unsigned char ntables;
 
 static const char *const option_text[] = { TABLE_OPTIONS };
 #define NOPTIONS (sizeof option_text / sizeof option_text[0])
+#ifdef SEAT_NAMES
+static const char *const seat_names[] = { SEAT_NAMES };
+#endif
+#ifndef EMPTY_SEAT_TEXT
+#define EMPTY_SEAT_TEXT "computer"
+#endif
 
 /* my table (TABLE) */
 static unsigned char my_table, my_option, my_seat = 0xFF, my_count;
@@ -66,7 +72,7 @@ static void take_table(void)
     }
 }
 
-static const char *option_name(unsigned char o) { return o < NOPTIONS ? option_text[o] : "?"; }
+static const char *option_name(unsigned char o) { return o < NOPTIONS ? option_text[o] : (const char *)"?"; }
 
 static void draw_tables(void)
 {
@@ -114,14 +120,18 @@ static void draw_my_table(void)
         y = 7 + i * 2;
         gotoxy(2, y);
         textcolor(COLOR_GRAY2);
+#ifdef SEAT_NAMES
+        cprintf("%-8s", seat_names[i]);
+#else
         cprintf("%s %u  ", SEAT_NAME, i + 1);
+#endif
         if (i < my_count) {
             textcolor(i == my_seat ? COLOR_LIGHTGREEN : COLOR_WHITE);
             put_nick(my_nicks[i], 8);
             if (i == 0) { textcolor(COLOR_GRAY2); cputs("  (host)"); }
         } else {
             textcolor(COLOR_LIGHTBLUE);
-            cputs("computer");
+            cputs(EMPTY_SEAT_TEXT);
         }
     }
     textcolor(COLOR_WHITE);
@@ -129,7 +139,7 @@ static void draw_my_table(void)
 
 static void table_lobby(void)
 {
-    enum { CONNECTING, LOBBY, CHOOSING, OPENING, JOINING, AT_TABLE, LEAVING, STARTING } st = CONNECTING;
+    enum { T_CONNECTING, T_LOBBY, T_CHOOSING, T_OPENING, T_JOINING, T_AT_TABLE, T_LEAVING, T_STARTING } st = T_CONNECTING;
     clock_t last_send = 0, last_heard = now();
     unsigned char redraw = 1, key, joy, lastjoy = 0, option = auto_option < NOPTIONS ? auto_option : 0, target = 0;
 
@@ -149,8 +159,8 @@ static void table_lobby(void)
             switch (msg[0]) {
             case M_WELCOME:
                 myid = msg[2];
-                if (st == CONNECTING) {
-                    st = LOBBY; redraw = 1; cfg_save();
+                if (st == T_CONNECTING) {
+                    st = T_LOBBY; redraw = 1; cfg_save();
                     status("FIRE: sit down  N: new table  F1: menu");
                 }
                 break;
@@ -159,29 +169,29 @@ static void table_lobby(void)
                 sleep(3);
                 return;
             case M_PLAYERS:
-                if (st == CONNECTING) { st = LOBBY; status("FIRE: sit down  N: new table  F1: menu"); }
+                if (st == T_CONNECTING) { st = T_LOBBY; status("FIRE: sit down  N: new table  F1: menu"); }
                 total_players = msg[1];
-                if (st == LOBBY) redraw = 1;
+                if (st == T_LOBBY) redraw = 1;
                 break;
             case M_TABLES:
                 take_tables();
-                if (st == LOBBY) redraw = 1;
+                if (st == T_LOBBY) redraw = 1;
                 break;
             case M_TABLE:
                 take_table();
                 if (my_seat == 0xFF) {                  /* at no table (left, closed, full) */
-                    if (st == AT_TABLE || st == OPENING || st == JOINING || st == LEAVING) {
-                        status(st == JOINING ? "That table is full or closed."
-                               : st == AT_TABLE ? "The host closed the table." : "FIRE: sit down  N: new table  F1: menu");
-                        st = LOBBY; title(); redraw = 1;
+                    if (st == T_AT_TABLE || st == T_OPENING || st == T_JOINING || st == T_LEAVING) {
+                        status(st == T_JOINING ? "That table is full or closed."
+                               : st == T_AT_TABLE ? "The host closed the table." : "FIRE: sit down  N: new table  F1: menu");
+                        st = T_LOBBY; title(); redraw = 1;
                     }
-                } else if (st != STARTING) {
-                    if (st != AT_TABLE) {
+                } else if (st != T_STARTING) {
+                    if (st != T_AT_TABLE) {
                         title();
                         status(my_seat == 0 ? "FIRE/RETURN: start  N: close the table"
                                             : "Waiting for the host...  N: leave");
                     }
-                    st = AT_TABLE;
+                    st = T_AT_TABLE;
                     redraw = 1;
                 }
                 break;
@@ -198,34 +208,34 @@ static void table_lobby(void)
         /* --- time: repeat the request until its answer comes */
         if (elapsed(last_send, CLOCKS_PER_SEC / 2)) {
             switch (st) {
-            case CONNECTING: send_hello(); cputc('.'); last_send = now(); break;
-            case OPENING:    send2(M_TABLE_OPEN, option); last_send = now(); break;
-            case JOINING:    send2(M_TABLE_JOIN, target); last_send = now(); break;
-            case LEAVING:    msg[0] = M_TABLE_LEAVE; send(1); last_send = now(); break;
-            case STARTING:   msg[0] = M_TABLE_START; send(1); last_send = now(); break;
+            case T_CONNECTING: send_hello(); cputc('.'); last_send = now(); break;
+            case T_OPENING:    send2(M_TABLE_OPEN, option); last_send = now(); break;
+            case T_JOINING:    send2(M_TABLE_JOIN, target); last_send = now(); break;
+            case T_LEAVING:    msg[0] = M_TABLE_LEAVE; send(1); last_send = now(); break;
+            case T_STARTING:   msg[0] = M_TABLE_START; send(1); last_send = now(); break;
             default: break;
             }
         }
-        if (st != CONNECTING && elapsed(last_heard, CLOCKS_PER_SEC * 8)) {
-            st = CONNECTING;
+        if (st != T_CONNECTING && elapsed(last_heard, CLOCKS_PER_SEC * 8)) {
+            st = T_CONNECTING;
             ntables = 0;
             title();
             status("No answer from the server, trying again...");
             last_heard = now();
         }
         if (redraw) {
-            if (st == LOBBY || st == CHOOSING) draw_tables();
-            else if (st == AT_TABLE) draw_my_table();
+            if (st == T_LOBBY || st == T_CHOOSING) draw_tables();
+            else if (st == T_AT_TABLE) draw_my_table();
             redraw = 0;
         }
 
         /* --- automatic play (tests) */
-        if (auto_mode == 'i' && st == LOBBY) { st = OPENING; last_send = 0; }
-        if (auto_mode == 'i' && st == AT_TABLE && my_seat == 0 && my_count >= auto_seats) { st = STARTING; last_send = 0; }
-        if (auto_mode == 'a' && st == LOBBY) {
+        if (auto_mode == 'i' && st == T_LOBBY) { st = T_OPENING; last_send = 0; }
+        if (auto_mode == 'i' && st == T_AT_TABLE && my_seat == 0 && my_count >= auto_seats) { st = T_STARTING; last_send = 0; }
+        if (auto_mode == 'a' && st == T_LOBBY) {
             unsigned char i;
             for (i = 0; i < ntables; ++i)
-                if (tables[i].seats < TABLE_SEATS) { target = tables[i].id; st = JOINING; last_send = 0; break; }
+                if (tables[i].seats < TABLE_SEATS) { target = tables[i].id; st = T_JOINING; last_send = 0; break; }
         }
 
         /* --- keys and joystick */
@@ -239,33 +249,33 @@ static void table_lobby(void)
         lastjoy = joy;
         if (!key) continue;
 
-        if (key == CH_F1 && (st == LOBBY || st == CONNECTING)) {
+        if (key == CH_F1 && (st == T_LOBBY || st == T_CONNECTING)) {
             msg[0] = M_BYE;
             send(1);
             return;
         }
         switch (st) {
-        case LOBBY:
+        case T_LOBBY:
             if (key == CH_CURS_UP && sel) { --sel; redraw = 1; }
             if (key == CH_CURS_DOWN && sel + 1 < ntables) { ++sel; redraw = 1; }
             if ((key == CH_ENTER || key == ' ') && sel < ntables) {
                 if (tables[sel].seats >= TABLE_SEATS) status("That table is full.");
-                else { target = tables[sel].id; st = JOINING; last_send = 0; status("Sitting down..."); }
+                else { target = tables[sel].id; st = T_JOINING; last_send = 0; status("Sitting down..."); }
             }
-            if (key == 'n') { st = CHOOSING; key = 0; }
+            if (key == 'n') { st = T_CHOOSING; key = 0; }
             break;
-        case AT_TABLE:
-            if (key == 'n') { st = LEAVING; last_send = 0; status("Leaving..."); }
-            else if (my_seat == 0 && (key == CH_ENTER || key == ' ')) { st = STARTING; last_send = 0; status("Starting..."); }
+        case T_AT_TABLE:
+            if (key == 'n') { st = T_LEAVING; last_send = 0; status("Leaving..."); }
+            else if (my_seat == 0 && (key == CH_ENTER || key == ' ')) { st = T_STARTING; last_send = 0; status("Starting..."); }
             break;
         default:
             break;
         }
-        if (st == CHOOSING) {
+        if (st == T_CHOOSING) {
             if (key == CH_CURS_LEFT || key == CH_CURS_UP) option = option ? option - 1 : NOPTIONS - 1;
             if (key == CH_CURS_RIGHT || key == CH_CURS_DOWN || key == CH_F3) option = (option + 1) % NOPTIONS;
-            if (key == CH_ENTER || key == ' ') { st = OPENING; last_send = 0; status("Opening a table..."); continue; }
-            if (key == 'n' || key == CH_F1) { st = LOBBY; status("FIRE: sit down  N: new table  F1: menu"); continue; }
+            if (key == CH_ENTER || key == ' ') { st = T_OPENING; last_send = 0; status("Opening a table..."); continue; }
+            if (key == 'n' || key == CH_F1) { st = T_LOBBY; status("FIRE: sit down  N: new table  F1: menu"); continue; }
             gotoxy(0, 23);
             cclearxy(0, 23, 40);
             gotoxy(0, 23);

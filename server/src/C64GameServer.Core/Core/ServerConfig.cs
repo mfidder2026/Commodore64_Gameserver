@@ -79,6 +79,8 @@ public sealed class ServerConfig
             Settings = new() { ["inputDelay"] = 3, ["inputDelayWiC64"] = 4, ["inputTimeoutSeconds"] = 20, ["loadTimeoutSeconds"] = 1800 } },
         new GameConfig { Id = 9, Name = "Nebula Kart", Module = "lockstep", Version = 1, MinPlayers = 1, MaxPlayers = 4, Tables = true,
             Settings = new() { ["inputDelay"] = 3, ["inputDelayWiC64"] = 4, ["inputTimeoutSeconds"] = 20, ["loadTimeoutSeconds"] = 1800 } },
+        new GameConfig { Id = 10, Name = "Mijnmol", Module = "lockstep", Version = 1, MinPlayers = 1, MaxPlayers = 8, Tables = true,
+            Settings = new() { ["inputDelay"] = 2, ["inputDelayWiC64"] = 4, ["inputTimeoutSeconds"] = 20, ["loadTimeoutSeconds"] = 1800 } },
         new GameConfig { Id = 2, Name = "Relay demo", Module = "relay", Version = 1, MinPlayers = 2, MaxPlayers = 4 },
     ];
 

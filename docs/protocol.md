@@ -389,6 +389,12 @@ server's checksum compare and the bots work without new code.
   waiting, the C64 repeats its last INPUT.
 - Every INPUT repeats the last *window* inputs, so a lost packet is covered by
   the next one.
+- A receiver takes an input only for the tick right after the newest one it
+  has, never across a gap: after lost packets it would otherwise run a tick
+  with an input it never got (a desync). While waiting, every other repeat
+  carries the window that ends *window*/2 ticks earlier, so a C64 that fell
+  behind after lost packets still gets the tick it needs (`net.s`:
+  `resend_input`).
 - Every 64 ticks the C64 puts a checksum of the game state at the start of
   that tick into its INPUT messages. The server compares the checksums of the
   two players for the same tick. If they differ, it sends SESSION_END with
@@ -484,7 +490,7 @@ input delay is 3; a WiC64 sends every other tick, with an input delay of 4.
 
 ## Game: M.U.L.E. (id `$06`, version `$01`, module `lockstep`, tables)
 
-The framework's network code for up to four players (`NET_PLAYERS = 4`): a table instead of an
+The framework's network code for four players (`NET_PLAYERS = 4`): a table instead of an
 invitation (see the tables above). The slots are the seats; the table's option is the level.
 Seats without a player are played by M.U.L.E.'s own computer players. The server relays INPUT
 with type `$80 + slot`. One tick is one virtual frame. Input byte bit 6 (Q, any player) ends
@@ -519,6 +525,16 @@ Lava Rift, Neon Canyon, Moss Moon). The lobby passes the seats' names after the 
 logic (50 per second on PAL). Input byte bit 6 (Q, any player) ends the session for all; after
 the last race everyone is back at the lobby (SESSION_END reason 1). The default input delay is
 3; a WiC64 sends every other tick, with an input delay of 4.
+
+## Game: Mijnmol (id `$0A`, version `$01`, module `lockstep`, tables)
+
+The framework's network code for up to eight players (`NET_PLAYERS = 8`) at a table of eight
+seats; slot i plays mole i (Moos, Mies, Bram, Saar, Joop, Fien, Kees, Lot). The table's option
+is the game: 0 co-op (2-4 moles; with more players the game plays a battle), 1 battle (2-8).
+A host alone at the table plays solo. The server relays INPUT with type `$80 + slot`. One tick
+is two frames (25 per second); the game reads both joysticks and the keyboard (`NET_INPUT`).
+Input byte bit 6 (Q, any player) ends the game for all. The default input delay is 2; a WiC64
+sends every other tick, with an input delay of 4.
 
 ## Game: Relay demo (id `$02`, module `relay`)
 

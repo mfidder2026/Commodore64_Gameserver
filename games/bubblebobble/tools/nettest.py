@@ -30,6 +30,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dettest import BUILD, ROOT, VICE, monitor, c64env  # noqa: E402
+import vicemon  # noqa: E402  (dettest put framework/tools on the path)
 
 C1541 = c64env.vice("c1541")
 SRV_DIR = os.path.join(BUILD, "srvtest")
@@ -55,6 +56,13 @@ def make_disk(tag, nick, auto, mac, server=""):
     return disk
 
 
+def server_cmd():
+    """The server built in SRV_DIR/bin: the .exe on Windows, else through dotnet."""
+    if os.name == "nt":
+        return [os.path.join(SRV_DIR, "bin", "C64GameServer.exe")]
+    return ["dotnet", os.path.join(SRV_DIR, "bin", "C64GameServer.dll")]
+
+
 def status():
     try:
         with urllib.request.urlopen("http://localhost:8080/api/status", timeout=2) as r:
@@ -71,13 +79,12 @@ def main():
                         *sum((["-D", d] for d in os.environ.get("TESTDEFS", "").split() if d), [])],
                        check=True, stdout=subprocess.DEVNULL)
     os.makedirs(SRV_DIR, exist_ok=True)
-    srv_exe = os.path.join(SRV_DIR, "bin", "C64GameServer.exe")
     subprocess.run(["dotnet", "build", os.path.join(c64env.SERVER, "src", "C64GameServer"),
-                    "-c", "Release", "-o", os.path.dirname(srv_exe), "-v", "q"],
+                    "-c", "Release", "-o", os.path.join(SRV_DIR, "bin"), "-v", "q"],
                    check=True, stdout=subprocess.DEVNULL)
     with open(os.path.join(SRV_DIR, "server.json"), "w") as f:
         json.dump({"gamePort": 6465, "dashboardPort": 8080, "logFile": "server.log",
-                   "pcapInterface": iface, "pcapMac": "02:BB:4C:41:4E:01",
+                   "pcapInterface": "" if "--wic64" in sys.argv else iface, "pcapMac": "02:BB:4C:41:4E:01",
                    "games": [{"id": 3, "name": "Bubble Bobble", "module": "bubblebobble", "version": 1,
                               "bots": ["BUBBLUN"] if "--bot" in sys.argv else [],
                               "settings": {"inputDelay": 2, "inputDelayWiC64": 4, "inputTimeoutSeconds": 10,
@@ -87,12 +94,14 @@ def main():
     log = os.path.join(SRV_DIR, "server.log")
     if os.path.exists(log):
         os.remove(log)
-    server = subprocess.Popen([srv_exe, "server.json"], cwd=SRV_DIR,
+    server = subprocess.Popen([*server_cmd(), "server.json"], cwd=SRV_DIR,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     vices = []
     players = PLAYERS[:1] if "--bot" in sys.argv else PLAYERS
     try:
         time.sleep(3)
+        if server.poll() is not None:
+            sys.exit(f"the server stopped at once: run {' '.join(server_cmd())} server.json in {SRV_DIR}")
         wic = "--wic64" in sys.argv
         for tag, nick, auto, mac, port in players:
             if "--bot" in sys.argv:
@@ -100,11 +109,12 @@ def main():
             disk = make_disk(tag, nick, auto, mac, "127.0.0.1" if wic else "")
             hw = (["-userportdevice", "23"] if wic else
                   ["-ethernetcart", "-ethernetcartmode", "1", "-ethernetioif", iface])
-            vices.append(subprocess.Popen(
-                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", "-virtualdev8",
+            vices.append(vicemon.Vice(
+                [VICE, "-default", "-minimized", "-pal", "-sounddev", "dummy", "+drive8truedrive", *vicemon.virtual_drive_args(),
                  *(["-warp"] if "--warp" in sys.argv else []), *hw,
                  "-remotemonitor", "-remotemonitoraddress", f"ip4://127.0.0.1:{port}",
-                 "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                 "-autostart", disk], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=os.name != "nt"))
             time.sleep(4)   # VICE instances started together miss their monitor port
         t0 = time.time()
         n = 0

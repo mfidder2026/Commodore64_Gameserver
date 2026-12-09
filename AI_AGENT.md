@@ -14,7 +14,7 @@ comments, docs and commit messages.
 |---|---|---|
 | `server/` | The game server (C#/.NET 8): core, transports, game modules, bots, dashboard, tests | all games |
 | `framework/c64/lobby/` | The standard C64 lobby (cc65) with Ultimate/WiC64/RR-Net drivers; `tables.c` for games with tables (`GAME_TABLES`) | every game with `"lobby": "framework"` |
-| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 4` for up to four players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy, Nebula Kart (Bubble Bobble still has its own copy, `src/bbnet.s`) |
+| `framework/c64/net/` | In-game network code for lockstep games: handoff, lockstep, checksums, drivers, back to the lobby. `NET_PLAYERS = 2-8` for more than two players, `NET_SPLIT = 1` for four segments (cramped games), `NET_BOT_PERSON = 1` for a test bot that moves like a person | Exploding Fist, Pitstop II, M.U.L.E., Archon, Spy vs Spy, Nebula Kart, Mijnmol (Bubble Bobble still has its own copy, `src/bbnet.s`) |
 | `framework/c64/packer/` | LZ packer + self-extracting loader | games that need it |
 | `framework/c64/linktest/` | The C64 Ultimate link test (cc65): two C64s directly, the firmware's `$0A` (UDP from a fixed local port) or RR-Net; uses the lobby's `uci.s` and `rrnet.s` | `RELEASE/tools/linktest.d64` |
 | `framework/tools/c64env.py` | Finds VICE and cc65 | every build/test script |
@@ -61,6 +61,7 @@ Every OME game gives the player the same experience as Wizard of Wor:
    change name, change server. The name and (Ultimate, WiC64) the server's IP are asked when
    first needed and saved on the disk; once a server is set, later starts go straight to the
    lobby. The player can enter any server's IP, so they can also play on someone else's server.
+   Without network hardware a game with a local game (`LOCAL_GAME_TEXT`) loads it at once.
 2. **Lobby**: a list of everyone online *for this game*, with **PERSON**/**BOT** and
    **FREE**/**BUSY**/**PLAYING** (from the PLAYERS message).
 3. **Choose**: joystick/cursor up-down selects, **FIRE**/RETURN invites. The player can
@@ -156,7 +157,8 @@ Wor) and the game still meets the standard above.
 ### Archon (`games/archon`)
 
 - One file on the tape (`$0801-$A9FF`, a block move, then `$6100`). The snapshot is taken at `$6100` from the
-  file without the cracker's line (`tools/crackfix.py`); that clean file is also the lobby's key L (`archl`).
+  file without the cracker's line (`tools/crackfix.py`); that clean file is also the lobby's key L (`archl`),
+  with a `JMP $0810` at `$080D`: the lobby starts every game at `$080D` (SYS 2061), the tape's file has SYS 2064.
 - Virtual frames as in M.U.L.E.: the raster IRQ's frame logic (through `$BCCC`) runs as `arch_tick` where the
   main program waits (`tools/waits.py`). The KERNAL's jiffy clock (`$A0-$A2`) is virtual too: 6 jiffies per
   5 ticks, the CIA timer IRQ only acknowledged. Wait stubs come first in `$C500` (same addresses in every build).
@@ -201,6 +203,33 @@ Wor) and the game still meets the standard above.
 - `python tools/dettest.py 6000` (four bots: PAL, PAL with delays, NTSC) must PASS;
   `python ../../framework/tools/nettest.py . 120 --wic64 --players 4` is the end-to-end test.
 
+### Mijnmol (`games/mijnmol`)
+
+- An original game with its own source (Kick Assembler 5, `src/*.asm`); all data comes from the Python
+  tools in `tools/` (graphics as text art, levels in `levels.txt`/`arenas.txt`). Texts in English and
+  Dutch (`src/texts.asm`, build option `LANG_NL`): every new text goes into both languages.
+- One memory image with everything in its final place, packed by `framework/c64/packer` (entry `$080D`);
+  the handoff stays at `$03C0`. `net.s` (`NET_PLAYERS = 8`) is assembled per driver and all three lie at
+  `$8C00`; the game copies the lobby's one to `$B000`. Moles and dynamite at `$8540-$85FF`, the music's
+  variables at `$8600`: keep them apart, the checksum covers the first, not the second.
+- Mole i is sprite i and slot i; beasts take the sprites the moles leave free. Everything the game
+  decides must depend only on the inputs, the seed and the frame count (lockstep, 2 frames a tick).
+  Online, `waitframe` runs `get_inputs` itself in a frame that has none (pauses, the lift scene): the
+  ticks never stop during a session, and every C64 must call `waitframe` equally often.
+- Border HUD (`src/hud.asm`, `tools/border_hud.py`): the mine lies in screen rows 0-23 with fine scroll 7
+  (`$D011 = $1F`); a chain of four raster IRQs (48, 234, 248, 290) opens the top and bottom border and puts
+  the sprites there. Rows 0 and 11 of every level and arena must stay granite (`make_data.py` checks it): a
+  sprite there would not be done before the IRQ at line 234. Its variables (`HUDV`, `$8640-$86BF`) lie
+  outside the checksum, and it only reads game state. `sprites_write` fills a shadow that the IRQ at line 48
+  writes to the VIC. PAL only: on NTSC (no line 290) the HUD stays off.
+- Level codes (`src/codes.asm`): `make_data.py` makes one per level from its map (`codes.bin`; the list in
+  `build/gen/<lang>/codes.txt`), so changing a level changes its code. Code entry is local only (title
+  screen, key C) and reads the keyboard matrix itself; `STARTLV` lies outside the checksum. Online the
+  code screen after a level waits a fixed 200 frames, never for a key.
+- The 4-player adapter (user port) is only read in local games: online a WiC64 may sit there.
+- `python tools/smoketest.py` (every mode in VICE); `python ../../framework/tools/nettest.py . 300
+  --players N [--option 1] [--wic64]` (N up to 8; option 0 co-op, 1 battle).
+
 ## Open framework work
 
 - Bubble Bobble still uses its own copy of the network code (`games/bubblebobble/src/bbnet.s`). Move it to
@@ -212,11 +241,24 @@ Wor) and the game still meets the standard above.
 ## Conventions
 
 - **Python tools** import `c64env` for VICE/cc65. Never hard-code paths to a user's machine.
-- **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`.
-  Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`.
+- **VICE in tests** always runs with `-minimized`. For fast disk access use `+drive8truedrive -virtualdev8`
+  through `vicemon.start()`, or `vicemon.virtual_drive_args()`: VICE 3.10 renamed it (`-trapdevice8`).
+  Feed keys by writing to `$0277`/`$C6` through the remote monitor, not with `-keybuf`. A game that scans the
+  keyboard matrix itself (Mijnmol's level codes): make CIA 1 port B an output through the monitor (`bank cpu`,
+  `> dc03 ff`) and write a row low to `$DC01`; every column then reads that row as pressed. Rows 0-4 are also
+  joystick 1, which a game may mask. `vicemon.stop_at` leaves the monitor in `bank ram`: I/O needs `bank cpu`.
+  A remote monitor command stops that C64 until it answers: in a network test keep them short
+  (`vicemon.monitor(..., wait=0.3)`), or every other C64 waits too.
+- **VICE's WiC64 loses data a C64 does not read for 30 frames** (VICE 3.10: after a TCP read it keeps
+  reading the socket by itself and drops what nobody asked for). An online game must keep ticking (and
+  so reading) through its pauses, title cards and scenes; `NET_WIC_POLL_EVERY` in `netgame.inc` adds a
+  read every n ticks. Symptom: a session that stalls after a pause, a C64 whose `wic_need` is nonsense.
 - **cc65 pitfalls:**
   - `'\r'` is not RETURN; use `CH_ENTER`.
   - `cl65 -t c64` translates character literals to PETSCII. In `.s` files write `$52`, not `'R'`, for ASCII protocol bytes.
+  - Keep the sources building with cc65 2.18 too (Homebrew on macOS): it puts the names of every enum, even
+    one inside a function, in one scope (so `main.c`'s states and `tables.c`'s `T_...` states differ), and a
+    `?:` between a `const char *` and a string literal needs a `(const char *)` cast.
 - **Secrets**: never write tokens, passwords or personal IP addresses into the repository. Screenshots of
   the dashboard get their IP addresses masked.
 - **Generated files**: `build/`, `server/**/bin|obj|publish`, `server.json`, `server.log` and

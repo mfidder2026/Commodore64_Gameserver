@@ -99,7 +99,7 @@ static unsigned char auto_option;        /* config "option": the option of that 
 #endif
 static unsigned char cfg_dirty;
 static unsigned char direct_role;        /* 'h' / 'j': the last game was head-to-head (direct.c) */
-static unsigned char direct_session;     /* 1: this session is head-to-head (handoff flags bits 1-2) */
+static unsigned char direct_session;     /* 1: this session is head-to-head (handoff flags bits 1-3) */
 static unsigned char send_sock = 0xFF;   /* head-to-head for more than two: the broadcast socket */
 
 static unsigned char drv;                /* DRV_* */
@@ -376,7 +376,12 @@ static void start_session(void)
 #endif
     cfg_save();
     title();
-#if defined(GAME_TABLES) && !defined(SLOT0_NAME)   /* seats without names of their own */
+#if defined(GAME_TABLES) && defined(SEAT_NAMES)    /* every seat has a name */
+    {
+        static const char *const names[] = { SEAT_NAMES };
+        cprintf("You are %s.\r\n\r\nLoading the game...", names[slot]);
+    }
+#elif defined(GAME_TABLES) && !defined(SLOT0_NAME) /* seats without names of their own */
     cprintf("You are %s %u.\r\n\r\nLoading the game...", SEAT_NAME, slot + 1);
 #else
     cprintf("You play %s.\r\n\r\nLoading the game...", slot ? SLOT1_NAME : SLOT0_NAME);
@@ -562,6 +567,8 @@ static unsigned char measure_pal(void)
 #define PAL_OK 1
 #endif
 
+#define NO_NETWORK_TEXT "Network: none found\r\n(Ultimate: enable the Command Interface)\r\n"
+
 int main(void)
 {
     unsigned char key, came_back = 0, reason = 0, autostart = 1;
@@ -599,8 +606,7 @@ int main(void)
         case DRV_UCI: cprintf("Network: Ultimate, IP %s\r\n", net_info()); break;
         case DRV_RR:  cputs("Network: RR-Net (VICE)\r\n"); break;
         case DRV_WIC: cprintf("Network: WiC64, IP %s\r\n", net_info()); break;
-        default:      cputs("Network: none found\r\n"
-                              "(Ultimate: enable the Command Interface)\r\n"); break;
+        default:      cputs(NO_NETWORK_TEXT); break;
         }
         cputs("Your name: "); put_nick(*nick ? nick : "-", 0); cputs("\r\n");
         textcolor(COLOR_YELLOW);
@@ -627,6 +633,10 @@ int main(void)
             else if (auto_mode || (*nick && (came_back || (NEEDS_SERVER ? *server : drv == DRV_RR))))
                 key = CH_ENTER;                     /* the online lobby */
         }
+#ifdef LOCAL_GAME_TEXT
+        if (autostart && drv == DRV_NONE)
+            key = 'l';                              /* no network: straight to the local game */
+#endif
         if (came_back && reason < 7) last_reason = reason;
         autostart = came_back = 0;
         if (!key) key = cgetc();
@@ -650,11 +660,18 @@ int main(void)
         }
 #endif
 #ifdef LOCAL_GAME_TEXT
+        if (key == 'l') {                       /* LOAD prints nothing here: say what happens */
+            memset(HB, 0, HB_SIZE);
+            title();
+            if (drv == DRV_NONE)                /* (an Ultimate without its Command Interface: say so) */
+                cputs(NO_NETWORK_TEXT "\r\n");
+            cputs("Loading the game...");
 #ifdef LOCAL_GAME_FILE
-        if (key == 'l') { memset(HB, 0, HB_SIZE); start_game(LOCAL_GAME_FILE); }
+            start_game(LOCAL_GAME_FILE);
 #else
-        if (key == 'l') { memset(HB, 0, HB_SIZE); start_game(game_file()); }
+            start_game(game_file());
 #endif
+        }
 #endif
         if (key != CH_ENTER && key != CH_F1) continue;
         if (drv == DRV_NONE || !PAL_OK) continue;

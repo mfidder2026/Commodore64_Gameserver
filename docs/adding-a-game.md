@@ -101,6 +101,8 @@ Exploding Fist (`games/explodingfist/src/main.s`) is the example. What the code 
    - store it for tick `t + delay`;
    - send INPUT (`$80`, session, newest tick, checksum tick, checksum, the last N inputs);
    - poll until the opponent's input for tick `t` is there, resending while waiting;
+     take a received input only for the tick right after the newest one you have
+     (never across a gap left by lost packets);
    - run the tick with both inputs.
 3. **Every 64 ticks** put a checksum of the game state into the INPUT
    messages: level, random generator, positions, scores, lives.

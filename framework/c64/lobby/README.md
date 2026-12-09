@@ -6,8 +6,10 @@ the same lobby (see the lobby standard in [AI_AGENT.md](../../../AI_AGENT.md)):
 
 1. It finds the network hardware: **C64 Ultimate** (Command Interface, UDP),
    **WiC64** (TCP) or **RR-Net** (raw Ethernet, VICE).
-2. It shows a menu: **L** local game (`LOCAL_GAME_TEXT`), **H** head-to-head (games with `DIRECT_DELAY`),
+2. It shows a menu: **L** local game (`LOCAL_GAME_TEXT`; it says "Loading the game..." while it loads), **H** head-to-head (games with `DIRECT_DELAY`),
    **RETURN** online via a game server, **N** change the name, **S** change the server (Ultimate, WiC64).
+   Without network hardware a game with **L** skips the menu and loads its local game at once; the screen
+   still says *Network: none found* (with the hint for the Ultimate's Command Interface) while it loads.
    The name and the server's IP (any server) are asked when first needed and saved on the disk.
    Once a server is set (RR-Net: once there is a name), later starts connect to the lobby at once.
 3. It connects and shows **everyone online for this game**: PERSON or BOT, and FREE, BUSY or PLAYING.
@@ -66,6 +68,10 @@ docs/protocol.md): a host opens a table with an option, others sit down, the hos
 #define TABLE_OPTIONS     "Beginner", "Standard", "Tournament"
 #define SEAT_NAME         "colonist"      /* "You are colonist 2." */
 ```
+
+Optional: `SEAT_NAMES "Moos", "Mies", ...` (one name per seat, shown instead of
+"colonist 2" at the table and in "You are Mies."), and `EMPTY_SEAT_TEXT "-"` for an
+empty seat (default "computer": the game plays it).
 
 The option reaches the game as start parameter 3 (handoff byte 11, bits 4-7).
 

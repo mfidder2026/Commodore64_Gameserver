@@ -78,7 +78,8 @@ def release(all_games: dict[str, dict]) -> None:
     shutil.copy(os.path.join(LINKTEST, "build", "linktest.d64"), os.path.join(RELEASE, "tools", "linktest.d64"))
     for name, g in all_games.items():
         shutil.copy(os.path.join(g["folder"], g["disk"]), os.path.join(RELEASE, "games", name + ".d64"))
-        for target, source in g.get("extra_disks", {}).items():  # e.g. the original game on its own disk
+        for target, extra in g.get("extra_disks", {}).items():  # e.g. the original game on its own disk
+            source = extra["source"] if isinstance(extra, dict) else extra
             shutil.copy(os.path.join(g["folder"], source), os.path.join(RELEASE, "games", target))
     for rid in RELEASE_RIDS:
         out = os.path.join(RELEASE, "server", rid)
@@ -100,8 +101,9 @@ def release(all_games: dict[str, dict]) -> None:
         f.write(f"C64 Game Server release, {datetime.date.today()} (based on commit {commit})\n")
         for name, g in all_games.items():
             f.write(f"  games/{name}.d64  {g['name']} OME (game id {g['id']})\n")
-            for target in g.get("extra_disks", {}):
-                f.write(f"  games/{target}  {g['name']}: the original game\n")
+            for target, extra in g.get("extra_disks", {}).items():
+                about = extra.get("about", "the original game") if isinstance(extra, dict) else "the original game"
+                f.write(f"  games/{target}  {g['name']}: {about}\n")
         f.write("  tools/linktest.d64  C64 Ultimate link test: two C64s, directly\n")
         f.write("  server/: " + ", ".join(RELEASE_RIDS) + "\n")
     print(f"\nRELEASE/ is ready ({os.path.relpath(RELEASE, REPO)})")
