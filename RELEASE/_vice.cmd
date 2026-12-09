@@ -79,7 +79,10 @@ if /i "%MODE%"=="wic64" (
 
 :: ---- the fast drive 8: VICE 3.10 calls it a trap device (-trapdevice8), VICE 3.9 a virtual device
 set "FASTDRIVE=-virtualdev8"
-"%X64%" -help 2>&1 | findstr /c:"-trapdevice8" >nul && set "FASTDRIVE=-trapdevice8"
+:: (x64sc is a GUI program: through a pipe cmd gets none of its -help text, from a file it does)
+"%X64%" -help >"%TEMP%\vice-help.txt" 2>&1
+findstr /c:"-trapdevice8" "%TEMP%\vice-help.txt" >nul && set "FASTDRIVE=-trapdevice8"
+del "%TEMP%\vice-help.txt" 2>nul
 
 echo Starting %GAME% in VICE with %MODE% ...
 start "" "%X64%" -pal !NET! +drive8truedrive !FASTDRIVE! -autostart "%HERE%my-disks\%GAME%.d64"
